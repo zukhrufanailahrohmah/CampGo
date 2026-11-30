@@ -1,0 +1,211 @@
+/* =================================
+   CAMPGO - STYLE HALAMAN AKUN CUSTOMER (Frontend 1 / Naila)
+   Dimuat bersama katalog.css (header halaman, tombol, breadcrumb).
+   Class diawali "ak-" supaya tidak bentrok dengan app-pages.css.
+   Hanya tampilan: name input, action form, dan CSRF tidak diubah.
+================================= */
+
+.ak-page .flash {
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.ak-page .flash-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.ak-page .flash-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.ak-page .flash-info {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+/* ---------- Dashboard akun ---------- */
+.ak-menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.ak-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.ak-tile h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    color: var(--cg-hijau-sedang);
+}
+
+.ak-tile p {
+    flex: 1;
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+.ak-tile .kt-btn {
+    align-self: flex-start;
+}
+
+.ak-page .kt-catatan a {
+    color: var(--cg-hijau-sedang);
+    font-weight: 600;
+}
+
+.ak-page .kt-catatan a:hover {
+    color: var(--cg-emas-gelap);
+}
+
+/* ---------- Profil ---------- */
+.ak-ringkas {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ak-avatar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--cg-hijau-tua);
+    color: var(--cg-emas-terang);
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.ak-ringkas h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--cg-hijau);
+}
+
+.ak-ringkas p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+.ak-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.ak-card {
+    padding: 26px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.ak-card h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    color: var(--cg-hijau);
+}
+
+.ak-note {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+.ak-field {
+    margin: 0 0 16px;
+}
+
+.ak-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cg-hijau-sedang);
+}
+
+.ak-field input,
+.ak-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d9d9cc;
+    border-radius: 6px;
+    background: #ffffff;
+    font: inherit;
+    color: var(--cg-teks);
+    transition: 0.2s;
+}
+
+.ak-field textarea {
+    resize: vertical;
+}
+
+.ak-field input:focus,
+.ak-field textarea:focus {
+    outline: none;
+    border-color: var(--cg-emas);
+    box-shadow: 0 0 0 3px rgba(214, 155, 69, 0.25);
+}
+
+.ak-field input:disabled {
+    background: #efefe6;
+    color: var(--cg-teks-redup);
+}
+
+.ak-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--cg-teks-redup);
+}
+
+.ak-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--cg-emas);
+    color: #ffffff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.ak-btn:hover {
+    background: var(--cg-emas-gelap);
+}
+
+@media (max-width: 860px) {
+    .ak-cols {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .ak-ringkas h1 {
+        font-size: 24px;
+    }
+
+    .ak-btn {
+        width: 100%;
+    }
+}
