@@ -33,52 +33,80 @@ if ($kode !== '') {
 }
 
 $pageTitle = 'Digital Rental Pass - CampGo';
-$extraCss = ['app-pages.css'];
+$extraCss = ['katalog.css', 'akun.css', 'riwayat.css'];
 include __DIR__ . '/../includes/header.php';
 include __DIR__ . '/../includes/navbar.php';
 ?>
-<main class="page-wrap">
-    <h1>Digital Rental Pass</h1>
-    <?= flash_render(); ?>
+<main class="kt-page ak-page rw-page">
+
+    <section class="kt-head">
+        <div class="container">
+            <h1>Digital Rental Pass</h1>
+            <p>Kartu pengambilan barang. Tunjukkan ke staf CampGo saat serah terima.</p>
+        </div>
+    </section>
+
+    <div class="container kt-body">
+        <?= flash_render(); ?>
 
 <?php if ($pass): $b = $pass['booking']; ?>
-    <div class="pass">
-        <p class="muted">Tunjukkan kartu ini ke staf CampGo saat pengambilan barang</p>
-        <div class="kode"><?= h($b['booking_code']); ?></div>
-        <p>Kode verifikasi: <span class="verif"><?= h($pass['kode_verifikasi']); ?></span>
-           <span class="muted">(pengganti QR, versi dummy)</span></p>
-        <p><strong><?= h($b['customer_name']); ?></strong> | <?= h($b['customer_phone']); ?></p>
-        <p>Periode sewa: <?= tgl($b['start_date']); ?> s/d <?= tgl($b['end_date']); ?>
-           | <?= h(label_status('pickup', $b['pickup_method'])); ?>
-           <?php if ($pass['delivery'] && $pass['delivery']['delivery_schedule']): ?>
-              | Jadwal: <?= h($pass['delivery']['delivery_schedule']); ?><?php endif; ?></p>
+        <div class="rw-pass">
+            <div class="rw-pass-top">
+                <span class="rw-pass-logo">Camp<span>Go.</span></span>
+                <span>Digital Rental Pass</span>
+            </div>
 
-        <table class="tbl">
-            <tr><th>Checklist serah terima</th><th>Jumlah</th></tr>
-            <?php foreach ($pass['paket'] as $p): ?>
-                <tr><td><strong>Paket <?= h($p['package_name']); ?></strong></td><td>x<?= (int)$p['quantity']; ?></td></tr>
-                <?php foreach ($pass['isi_paket'] as $ip) { if ($ip['booking_package_id'] == $p['booking_package_id']) { ?>
-                <tr><td>&#9744; <?= h($ip['equipment_name']); ?></td><td><?= (int)$ip['quantity']; ?></td></tr>
-                <?php } } ?>
-            <?php endforeach; ?>
-            <?php foreach ($pass['barang_satuan'] as $it): ?>
-                <tr><td>&#9744; <?= h($it['equipment_name']); ?></td><td><?= (int)$it['quantity']; ?></td></tr>
-            <?php endforeach; ?>
-        </table>
-        <p class="muted">Bawa kartu identitas asli sebagai jaminan. Kartu dikembalikan setelah barang diperiksa.</p>
-    </div>
+            <div class="rw-pass-body">
+                <p class="rw-muted rw-center">Tunjukkan kartu ini ke staf CampGo saat pengambilan barang</p>
+                <div class="rw-kode"><?= h($b['booking_code']); ?></div>
+                <p class="rw-center">Kode verifikasi: <span class="rw-verif"><?= h($pass['kode_verifikasi']); ?></span>
+                   <span class="rw-muted">(pengganti QR, versi dummy)</span></p>
+            </div>
+
+            <div class="rw-pass-body rw-pass-bawah">
+                <dl class="rw-info">
+                    <div><dt>Nama</dt><dd><?= h($b['customer_name']); ?></dd></div>
+                    <div><dt>Telepon</dt><dd><?= h($b['customer_phone']); ?></dd></div>
+                    <div><dt>Periode sewa</dt><dd><?= tgl($b['start_date']); ?> s/d <?= tgl($b['end_date']); ?></dd></div>
+                    <div><dt>Pengambilan</dt><dd><?= h(label_status('pickup', $b['pickup_method'])); ?></dd></div>
+                    <?php if ($pass['delivery'] && $pass['delivery']['delivery_schedule']): ?>
+                        <div><dt>Jadwal</dt><dd><?= h($pass['delivery']['delivery_schedule']); ?></dd></div>
+                    <?php endif; ?>
+                </dl>
+
+                <div class="rw-scroll"><table class="rw-tbl">
+                    <tr><th>Checklist serah terima</th><th class="rw-num">Jumlah</th></tr>
+                    <?php foreach ($pass['paket'] as $p): ?>
+                        <tr><td><strong>Paket <?= h($p['package_name']); ?></strong></td><td class="rw-num">x<?= (int)$p['quantity']; ?></td></tr>
+                        <?php foreach ($pass['isi_paket'] as $ip) { if ($ip['booking_package_id'] == $p['booking_package_id']) { ?>
+                        <tr><td>&#9744; <?= h($ip['equipment_name']); ?></td><td class="rw-num"><?= (int)$ip['quantity']; ?></td></tr>
+                        <?php } } ?>
+                    <?php endforeach; ?>
+                    <?php foreach ($pass['barang_satuan'] as $it): ?>
+                        <tr><td>&#9744; <?= h($it['equipment_name']); ?></td><td class="rw-num"><?= (int)$it['quantity']; ?></td></tr>
+                    <?php endforeach; ?>
+                </table></div>
+
+                <p class="rw-muted">Bawa kartu identitas asli sebagai jaminan. Kartu dikembalikan setelah barang diperiksa.</p>
+            </div>
+        </div>
 <?php else: ?>
-    <?php if ($dicoba): ?>
-        <div class="flash flash-error">Pass tidak ditemukan. Pastikan kode booking dan email/nomor telepon benar, dan booking sudah terkonfirmasi.</div>
-    <?php endif; ?>
-    <form class="card" method="POST" action="pass.php">
-        <?= csrf_field(); ?>
-        <div class="form-row"><label>Kode booking</label>
-            <input type="text" name="code" value="<?= h($kode); ?>" placeholder="CG-261121-ABCDE" required></div>
-        <div class="form-row"><label>Email atau nomor telepon</label>
-            <input type="text" name="kontak" value="<?= h($kontak); ?>" required></div>
-        <button class="btn" type="submit">Tampilkan Pass</button>
-    </form>
+        <div class="rw-formpass">
+        <?php if ($dicoba): ?>
+            <div class="flash flash-error">Pass tidak ditemukan. Pastikan kode booking dan email/nomor telepon benar, dan booking sudah terkonfirmasi.</div>
+        <?php endif; ?>
+        <form class="ak-card" method="POST" action="pass.php">
+            <?= csrf_field(); ?>
+            <h2>Cari pass</h2>
+            <p class="ak-note">Masukkan kode booking dan email atau nomor telepon yang kamu pakai saat reservasi.</p>
+            <div class="ak-field"><label for="code">Kode booking</label>
+                <input type="text" id="code" name="code" value="<?= h($kode); ?>" placeholder="CG-261121-ABCDE" required></div>
+            <div class="ak-field"><label for="kontak">Email atau nomor telepon</label>
+                <input type="text" id="kontak" name="kontak" value="<?= h($kontak); ?>" required></div>
+            <button class="ak-btn" type="submit">Tampilkan Pass</button>
+        </form>
+        </div>
 <?php endif; ?>
+    </div>
 </main>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

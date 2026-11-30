@@ -1,0 +1,319 @@
+/* =================================
+   CAMPGO - STYLE RIWAYAT SEWA, DETAIL BOOKING, DIGITAL RENTAL PASS
+   (Frontend 1 / Naila). Dimuat bersama katalog.css dan akun.css.
+   Class diawali "rw-" supaya tidak bentrok dengan app-pages.css.
+   Hanya tampilan: data, form, dan logika tetap milik Backend 2 (Mba Irul).
+================================= */
+
+/* ---------- Badge status (pengganti .badge di app-pages.css) ---------- */
+.rw-page .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rw-page .badge-confirmed,
+.rw-page .badge-paid,
+.rw-page .badge-completed,
+.rw-page .badge-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.rw-page .badge-pending_payment,
+.rw-page .badge-waiting_verification,
+.rw-page .badge-unpaid,
+.rw-page .badge-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.rw-page .badge-cancelled,
+.rw-page .badge-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.rw-page .badge-ongoing {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.rw-muted {
+    color: var(--cg-teks-redup);
+    font-size: 14px;
+}
+
+.rw-center {
+    text-align: center;
+}
+
+/* ---------- Daftar riwayat ---------- */
+.rw-page .kt-head .btn-primary {
+    margin-top: 4px;
+}
+
+.rw-list {
+    display: grid;
+    gap: 16px;
+}
+
+.rw-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) auto;
+    gap: 22px;
+    align-items: center;
+    padding: 20px 24px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.rw-kode-link {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: var(--cg-hijau-sedang);
+    text-decoration: none;
+}
+
+.rw-kode-link:hover {
+    color: var(--cg-emas-gelap);
+}
+
+.rw-meta {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+.rw-total {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--cg-hijau);
+}
+
+.rw-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 8px;
+}
+
+.rw-badges:empty {
+    display: none;
+}
+
+.rw-chip {
+    font-size: 12px;
+    color: var(--cg-teks-redup);
+}
+
+/* ---------- Detail booking ---------- */
+.rw-judul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 18px;
+}
+
+.rw-judul h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--cg-hijau);
+}
+
+.rw-h2 {
+    margin: 30px 0 12px;
+    font-size: 20px;
+    color: var(--cg-hijau-sedang);
+}
+
+.rw-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.rw-tbl {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rw-tbl th,
+.rw-tbl td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--cg-garis);
+    text-align: left;
+    vertical-align: top;
+    font-size: 14px;
+}
+
+.rw-tbl th {
+    background: var(--cg-krem);
+    color: var(--cg-hijau-sedang);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rw-tbl tr:last-child td {
+    border-bottom: 0;
+}
+
+.rw-tbl .rw-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.rw-sum td {
+    background: var(--cg-krem);
+}
+
+.rw-total-row td {
+    font-size: 16px;
+    color: var(--cg-hijau);
+}
+
+.rw-bayar p {
+    margin: 0 0 12px;
+}
+
+.rw-bayar form {
+    margin-top: 14px;
+}
+
+.rw-page .kt-fakta {
+    margin-top: 0;
+}
+
+/* ---------- Digital Rental Pass (kartu tiket) ---------- */
+.rw-pass {
+    max-width: 560px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--cg-garis);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(23, 61, 43, 0.12);
+}
+
+.rw-pass-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 24px;
+    background: var(--cg-hijau-tua);
+    color: #c9d6cd;
+    font-size: 14px;
+}
+
+.rw-pass-logo {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: -1px;
+    color: #ffffff;
+}
+
+.rw-pass-logo span {
+    color: var(--cg-emas-terang);
+}
+
+.rw-pass-body {
+    padding: 24px;
+}
+
+.rw-pass-bawah {
+    border-top: 2px dashed var(--cg-garis);
+    background: var(--cg-krem);
+}
+
+.rw-kode {
+    margin: 10px 0 14px;
+    text-align: center;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--cg-hijau);
+    word-break: break-all;
+}
+
+.rw-verif {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #ffffff;
+    border: 1px solid var(--cg-garis);
+    border-radius: 6px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--cg-hijau-sedang);
+}
+
+.rw-info {
+    margin: 0 0 18px;
+}
+
+.rw-info div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--cg-garis);
+    font-size: 14px;
+}
+
+.rw-info dt {
+    color: var(--cg-teks-redup);
+}
+
+.rw-info dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.rw-pass-bawah .rw-muted {
+    margin: 16px 0 0;
+}
+
+.rw-formpass {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 860px) {
+    .rw-item {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .rw-item .kt-btn {
+        justify-self: start;
+    }
+}
+
+@media (max-width: 480px) {
+    .rw-kode {
+        font-size: 22px;
+    }
+
+    .rw-judul h1 {
+        font-size: 24px;
+    }
+
+    .rw-pass-body {
+        padding: 20px;
+    }
+}
