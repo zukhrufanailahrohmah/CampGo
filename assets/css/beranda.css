@@ -22,6 +22,73 @@
     text-align: center;
 }
 
+/* ---------- Tentang CampGo ---------- */
+html {
+    scroll-behavior: smooth;
+}
+
+.hm-tentang {
+    scroll-margin-top: 90px; /* supaya judul tidak tertutup navbar yang menempel */
+}
+
+.hm-tentang-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+}
+
+.hm-label {
+    color: #c58b3b;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hm-tentang-teks h2 {
+    margin: 10px 0 14px;
+    font-size: 32px;
+    line-height: 1.25;
+    color: var(--cg-hijau);
+}
+
+.hm-tentang-teks p {
+    margin: 0 0 14px;
+    color: var(--cg-teks-redup);
+}
+
+.hm-tentang-teks .hm-slogan {
+    margin: 22px 0 0;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--cg-emas-gelap);
+}
+
+.hm-nilai-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.hm-nilai {
+    padding: 22px 20px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.hm-nilai strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 16px;
+    color: var(--cg-hijau-sedang);
+}
+
+.hm-nilai span {
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
 /* ---------- Kartu di homepage: selalu rata tengah ---------- */
 /* Di katalog, kartu mengisi dari kiri. Di homepage dibuat di tengah
    supaya serasi dengan judul bagian, termasuk saat isinya cuma 1-3 kartu. */
@@ -104,6 +171,19 @@
     background: #ffffff;
     border-color: #ffffff;
     color: var(--cg-hijau-tua);
+}
+
+@media (max-width: 860px) {
+    .hm-tentang-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hm-nilai-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 768px) {

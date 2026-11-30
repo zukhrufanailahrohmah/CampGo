@@ -71,6 +71,47 @@ include __DIR__ . '/includes/navbar.php';
         </div>
     </section>
 
+    <!-- TENTANG CAMPGO (tujuan menu "Tentang Kami") -->
+    <section class="hm-section hm-tentang" id="tentang">
+        <div class="container hm-tentang-grid">
+
+            <div class="hm-tentang-teks">
+                <span class="hm-label">TENTANG CAMPGO</span>
+                <h2>Sewa Perlengkapan Camping, Tanpa Ribet</h2>
+                <p>
+                    Camping makin diminati, tapi tidak semua orang punya perlengkapannya.
+                    Membeli semuanya juga butuh biaya besar kalau hanya dipakai sesekali.
+                </p>
+                <p>
+                    CampGo hadir sebagai solusi digital: cari, pilih, pesan, dan sewa
+                    perlengkapan camping lewat website, tanpa harus datang ke toko
+                    hanya untuk melihat barang dan mengecek stok.
+                </p>
+                <p class="hm-slogan">Your Adventure Starts Here.</p>
+            </div>
+
+            <div class="hm-nilai-grid">
+                <div class="hm-nilai">
+                    <strong>Outdoor &amp; Adventure</strong>
+                    <span>Perlengkapan untuk setiap petualangan, dari akhir pekan santai sampai camping rombongan.</span>
+                </div>
+                <div class="hm-nilai">
+                    <strong>Modern &amp; Praktis</strong>
+                    <span>Cari, pesan, dan bayar lewat satu website.</span>
+                </div>
+                <div class="hm-nilai">
+                    <strong>Ramah untuk Pemula</strong>
+                    <span>Informasi, tips, dan checklist untuk yang baru pertama kali camping.</span>
+                </div>
+                <div class="hm-nilai">
+                    <strong>Terpercaya</strong>
+                    <span>Barang diperiksa saat serah terima dan saat dikembalikan, dengan jaminan identitas.</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
     <!-- KATEGORI -->
     <?php if ($kategori): ?>
     <section class="hm-section">
