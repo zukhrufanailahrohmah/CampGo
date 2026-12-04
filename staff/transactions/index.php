@@ -20,6 +20,12 @@ if ($status === 'all') {
     $rows = [];
 }
 
+// Denda / perpanjangan yang buktinya menunggu verifikasi (tidak mengubah status booking)
+$tambahan = dbFetchAll($conn, "SELECT p.payment_type, p.amount, b.booking_code, b.customer_name FROM payments p
+                               JOIN bookings b ON b.booking_id = p.booking_id
+                               WHERE p.payment_type <> 'full_payment' AND p.payment_status = 'waiting_verification'
+                               ORDER BY p.payment_id");
+
 $pageTitle = 'Transaksi - Staff CampGo';
 $panelTitle = 'Transaksi';
 $activeMenu = 'transaksi';
@@ -29,6 +35,15 @@ include __DIR__ . '/../../includes/panel_header.php';
 <div class="page-wrap">
     <h1>Manajemen Transaksi</h1>
     <?= flash_render(); ?>
+    <?php if ($tambahan): ?>
+        <div class="card">
+            <strong>Denda / perpanjangan menunggu verifikasi</strong>
+            <?php foreach ($tambahan as $t): ?>
+                <p><a href="detail.php?code=<?= urlencode($t['booking_code']); ?>"><?= h($t['booking_code']); ?></a>
+                    | <?= h($t['customer_name']); ?> | <?= h($t['payment_type']); ?> | <?= rupiah($t['amount']); ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     <p>
         <?php foreach (['all' => 'Semua'] + array_combine($valid, array_map(fn($s) => label_status('booking', $s), $valid)) as $k => $v): ?>
             <a class="btn <?= $status === $k ? '' : 'btn-light'; ?>" style="margin:2px" href="?status=<?= h($k); ?>"><?= h($v); ?></a>

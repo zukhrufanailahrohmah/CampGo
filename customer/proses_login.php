@@ -47,6 +47,10 @@ if (!$user || !password_verify($password, $hash)) {
 }
 
 // Memeriksa status akun
+if ($user['account_status'] === 'blocked') {
+    flash('error', 'Akun kamu diblokir. Hubungi admin CampGo.');
+    redirect('customer/login.php');
+}
 if ($user['account_status'] !== 'active') {
     flash('error', 'Akun kamu tidak aktif!');
     redirect('customer/login.php');

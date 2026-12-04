@@ -65,7 +65,7 @@ include __DIR__ . '/../../includes/panel_header.php';
     <h2>Pembayaran</h2>
     <?php foreach ($d['payments'] as $p): ?>
         <div class="card">
-            <p><?= h(label_status('method', $p['payment_method'])); ?> | <?= h($p['payment_type']); ?> |
+            <p><?= h(label_status('method', $p['payment_method'])); ?> | <?= h($p['payment_type']); ?> | Kanal: <?= h(labelKanal($p['payment_channel'] ?? null)); ?> |
                 <?= rupiah($p['amount']); ?> | <?= badge('payment', $p['payment_status']); ?></p>
             <?php if ($p['proof_image']): ?>
                 <p><a href="bukti.php?payment_id=<?= (int)$p['payment_id']; ?>" target="_blank">Lihat bukti transfer</a></p>
@@ -73,8 +73,10 @@ include __DIR__ . '/../../includes/panel_header.php';
             <?php if ($p['verification_notes']): ?><p class="muted">Catatan verifikasi: <?= h($p['verification_notes']); ?></p><?php endif; ?>
 
             <?php if (
-                $p['payment_type'] === 'full_payment' && in_array($p['payment_status'], ['unpaid', 'waiting_verification'], true)
-                && in_array($b['booking_status'], ['pending_payment', 'waiting_verification'], true)
+                in_array($p['payment_status'], ['unpaid', 'waiting_verification'], true)
+                && ($p['payment_type'] === 'full_payment'
+                    ? in_array($b['booking_status'], ['pending_payment', 'waiting_verification'], true)
+                    : !in_array($b['booking_status'], ['cancelled', 'rejected'], true))
             ): ?>
                 <form action="proses_verifikasi.php" method="POST">
                     <?= csrf_field(); ?>
@@ -85,7 +87,7 @@ include __DIR__ . '/../../includes/panel_header.php';
                     </div>
                     <?php if ($p['payment_method'] === 'cash' || $p['payment_status'] === 'waiting_verification'): ?>
                         <button class="btn" name="aksi" value="setuju" type="submit">
-                            <?= $p['payment_method'] === 'cash' ? 'Catat tunai diterima &amp; konfirmasi' : 'Setujui pembayaran'; ?></button>
+                            <?= $p['payment_method'] === 'cash' ? 'Catat tunai diterima' : 'Setujui pembayaran'; ?></button>
                     <?php endif; ?>
                     <?php if ($p['payment_method'] === 'transfer' && $p['payment_status'] === 'waiting_verification'): ?>
                         <button class="btn btn-danger" name="aksi" value="tolak" type="submit">Tolak bukti</button>

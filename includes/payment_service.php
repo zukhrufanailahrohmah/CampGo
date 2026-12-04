@@ -6,8 +6,11 @@ require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/booking_service.php';
 
 // Customer mengunggah bukti transfer
-function simpanBuktiTransfer(mysqli $conn, int $paymentId, int $userId, array $file): void
+function simpanBuktiTransfer(mysqli $conn, int $paymentId, int $userId, array $file, string $kanal = ''): void
 {
+    if ($kanal !== '' && (PAYMENT_CHANNELS[$kanal]['method'] ?? '') !== 'transfer') {
+        throw new BookingException('Pilihan kanal transfer tidak valid.');
+    }
     if (!isset($file['error']) || is_array($file['error'])) {
         throw new BookingException('File tidak valid.');
     }
@@ -37,7 +40,7 @@ function simpanBuktiTransfer(mysqli $conn, int $paymentId, int $userId, array $f
     try {
         $p = dbFetchOne(
             $conn,
-            'SELECT p.payment_id, p.payment_method, p.payment_status, p.proof_image, b.booking_id, b.user_id, b.booking_status
+            'SELECT p.payment_id, p.payment_method, p.payment_status, p.proof_image, p.payment_type, b.booking_id, b.user_id, b.booking_status
              FROM payments p JOIN bookings b ON b.booking_id = p.booking_id
              WHERE p.payment_id = ? FOR UPDATE',
             'i',
@@ -49,7 +52,9 @@ function simpanBuktiTransfer(mysqli $conn, int $paymentId, int $userId, array $f
         if ($p['payment_method'] !== 'transfer') {
             throw new BookingException('Pembayaran ini bukan transfer bank.');
         }
-        if (!in_array($p['payment_status'], ['unpaid', 'rejected'], true) || $p['booking_status'] !== 'pending_payment') {
+        $awal = $p['payment_type'] === 'full_payment';
+        if (!in_array($p['payment_status'], ['unpaid', 'rejected'], true)
+            || ($awal ? $p['booking_status'] !== 'pending_payment' : in_array($p['booking_status'], ['cancelled', 'rejected'], true))) {
             throw new BookingException('Bukti pembayaran tidak dapat diunggah untuk status booking saat ini.');
         }
 
@@ -60,7 +65,13 @@ function simpanBuktiTransfer(mysqli $conn, int $paymentId, int $userId, array $f
 
         dbExecute($conn, "UPDATE payments SET proof_image = ?, payment_status = 'waiting_verification', paid_at = NOW(),
                           verified_by = NULL, verified_at = NULL WHERE payment_id = ?", 'si', [$namaBaru, $paymentId]);
-        dbExecute($conn, "UPDATE bookings SET booking_status = 'waiting_verification' WHERE booking_id = ?", 'i', [$p['booking_id']]);
+        if ($kanal !== '') {
+            dbExecute($conn, 'UPDATE payments SET payment_channel = ? WHERE payment_id = ?', 'si', [$kanal, $paymentId]);
+        }
+        // Denda/perpanjangan tidak mengubah status booking
+        if ($awal) {
+            dbExecute($conn, "UPDATE bookings SET booking_status = 'waiting_verification' WHERE booking_id = ?", 'i', [$p['booking_id']]);
+        }
 
         mysqli_commit($conn);
     } catch (Throwable $e) {
@@ -103,10 +114,9 @@ function verifikasiPembayaran(mysqli $conn, int $paymentId, int $staffId, string
         if (!$p) {
             throw new BookingException('Pembayaran tidak ditemukan.');
         }
-        if ($p['payment_type'] !== 'full_payment') {
-            throw new BookingException('Pembayaran perpanjangan/denda diproses lewat modul masing-masing.');
-        }
-        if (!in_array($p['booking_status'], ['pending_payment', 'waiting_verification'], true)) {
+        $awal = $p['payment_type'] === 'full_payment';
+        if ($awal ? !in_array($p['booking_status'], ['pending_payment', 'waiting_verification'], true)
+                  : in_array($p['booking_status'], ['cancelled', 'rejected'], true)) {
             throw new BookingException('Booking berstatus "' . label_status('booking', $p['booking_status']) . '", tidak bisa diverifikasi.');
         }
         if (!in_array($p['payment_status'], ['unpaid', 'waiting_verification'], true)) {
@@ -120,8 +130,12 @@ function verifikasiPembayaran(mysqli $conn, int $paymentId, int $staffId, string
             dbExecute($conn, "UPDATE payments SET payment_status = 'paid', paid_at = COALESCE(paid_at, NOW()),
                               verified_by = ?, verified_at = NOW(), verification_notes = ? WHERE payment_id = ?",
                 'isi', [$staffId, $catatan === '' ? null : $catatan, $paymentId]);
-            dbExecute($conn, "UPDATE bookings SET booking_status = 'confirmed' WHERE booking_id = ?", 'i', [$p['booking_id']]);
-            $pesan = 'Pembayaran diverifikasi, booking ' . $p['booking_code'] . ' terkonfirmasi.';
+            if ($awal) {
+                dbExecute($conn, "UPDATE bookings SET booking_status = 'confirmed' WHERE booking_id = ?", 'i', [$p['booking_id']]);
+                $pesan = 'Pembayaran diverifikasi, booking ' . $p['booking_code'] . ' terkonfirmasi.';
+            } else {
+                $pesan = 'Pembayaran tambahan booking ' . $p['booking_code'] . ' lunas.';
+            }
             $log = 'payment_verified';
         } else {
             if ($p['payment_method'] !== 'transfer' || $p['payment_status'] !== 'waiting_verification') {
@@ -129,7 +143,9 @@ function verifikasiPembayaran(mysqli $conn, int $paymentId, int $staffId, string
             }
             dbExecute($conn, "UPDATE payments SET payment_status = 'rejected', verified_by = ?, verified_at = NOW(),
                               verification_notes = ? WHERE payment_id = ?", 'isi', [$staffId, $catatan, $paymentId]);
-            dbExecute($conn, "UPDATE bookings SET booking_status = 'pending_payment' WHERE booking_id = ?", 'i', [$p['booking_id']]);
+            if ($awal) {
+                dbExecute($conn, "UPDATE bookings SET booking_status = 'pending_payment' WHERE booking_id = ?", 'i', [$p['booking_id']]);
+            }
             $pesan = 'Bukti ditolak, customer diminta mengunggah ulang.';
             $log = 'payment_rejected';
         }
@@ -142,4 +158,20 @@ function verifikasiPembayaran(mysqli $conn, int $paymentId, int $staffId, string
 
     logActivity($conn, $staffId, $log, 'payments', $paymentId, $p['booking_code'] . ($catatan !== '' ? ': ' . $catatan : ''));
     return $pesan;
+}
+
+// Dipakai Backend 1 (Adel) saat menghitung denda/ganti rugi.
+// Aman dipanggil di dalam transaksi miliknya (tidak membuka transaksi sendiri).
+function buatPembayaranDenda(mysqli $conn, int $bookingId, float $jumlah, string $metode = 'transfer'): int
+{
+    if ($jumlah <= 0 || !in_array($metode, ['transfer', 'cash'], true)) {
+        throw new BookingException('Data denda tidak valid.');
+    }
+    return dbInsert(
+        $conn,
+        "INSERT INTO payments (booking_id, payment_method, payment_channel, payment_type, amount, payment_status)
+         VALUES (?, ?, ?, 'penalty', ?, 'unpaid')",
+        'issd',
+        [$bookingId, $metode, $metode === 'cash' ? 'cash' : null, $jumlah]
+    );
 }

@@ -5,6 +5,7 @@
 // Backend 1 (Adel) untuk perpanjangan & reschedule.
 // =================================
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/../config/payment.php';
 
 // Error yang aman ditampilkan ke customer (validasi, stok kurang, dll)
 class BookingException extends Exception
@@ -265,6 +266,16 @@ function buatBooking(mysqli $conn, int $userId, array $in): array
     $end = trim($in['end_date'] ?? '');
     $metode = $in['pickup_method'] ?? '';
     $bayar = $in['payment_method'] ?? '';
+    // Kanal (BCA/BRI/QRIS/tunai). Kalau diisi, metode mengikuti kanal.
+    $kanal = $in['payment_channel'] ?? '';
+    if ($kanal !== '') {
+        if (!is_string($kanal) || !isset(PAYMENT_CHANNELS[$kanal])) {
+            throw new BookingException('Pilihan pembayaran tidak valid.');
+        }
+        $bayar = PAYMENT_CHANNELS[$kanal]['method'];
+    } else {
+        $kanal = $bayar === 'cash' ? 'cash' : null; // form lama: kanal transfer dipilih saat unggah bukti
+    }
     $nama = trim($in['customer_name'] ?? '');
     $telp = trim($in['customer_phone'] ?? '');
     $alamat = trim($in['delivery_address'] ?? '');
@@ -368,10 +379,10 @@ function buatBooking(mysqli $conn, int $userId, array $in): array
 
         $paymentId = dbInsert(
             $conn,
-            "INSERT INTO payments (booking_id, payment_method, payment_type, amount, payment_status)
-             VALUES (?, ?, 'full_payment', ?, 'unpaid')",
-            'isd',
-            [$bookingId, $bayar, $total]
+            "INSERT INTO payments (booking_id, payment_method, payment_channel, payment_type, amount, payment_status)
+             VALUES (?, ?, ?, 'full_payment', ?, 'unpaid')",
+            'issd',
+            [$bookingId, $bayar, $kanal, $total]
         );
 
         mysqli_commit($conn);
