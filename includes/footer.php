@@ -1,4 +1,10 @@
-
+<?php
+require_once __DIR__ . '/kontak_functions.php';
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    require_once __DIR__ . '/../config/database.php';
+}
+$kontakFooter = kontakAktif($conn);
+?>
 <footer class="footer" id="kontak">
     <div class="container footer-container">
 
@@ -15,18 +21,31 @@
         <div class="footer-section">
             <h3>Menu</h3>
             <ul>
-                <li><a href="/CampGo/index.php">Beranda</a></li>
-                <li><a href="/CampGo/customer/katalog.php">Katalog</a></li>
-                <li><a href="/CampGo/customer/artikel.php">Artikel</a></li>
+                <li><a href="<?= BASE_URL ?>/index.php">Beranda</a></li>
+                <li><a href="<?= BASE_URL ?>/customer/katalog.php">Katalog</a></li>
+                <li><a href="<?= BASE_URL ?>/customer/artikel.php">Artikel</a></li>
             </ul>
         </div>
 
         <!-- Kontak -->
         <div class="footer-section">
             <h3>Hubungi Kami</h3>
-            <p>WhatsApp: 08xxxxxxxxxx</p>
-            <p>Email: campgo@gmail.com</p>
-            <p>Instagram: @campgo</p>
+            <?php if ($kontakFooter): ?>
+                <?php foreach ($kontakFooter as $daftar): foreach ($daftar as $k): $tautan = kontakLink($k); ?>
+                    <p><?= h($k['label']) ?>:
+                        <?php if ($tautan): ?>
+                            <a href="<?= h($tautan) ?>"<?= strpos($tautan, 'http') === 0 ? ' target="_blank" rel="noopener"' : '' ?>><?= h($k['contact_value']) ?></a>
+                        <?php else: ?>
+                            <?= h($k['contact_value']) ?>
+                        <?php endif; ?>
+                    </p>
+                <?php endforeach; endforeach; ?>
+            <?php else: ?>
+                <!-- Cadangan sampai kontak diisi lewat CRUD Kontak -->
+                <p>WhatsApp: 08xxxxxxxxxx</p>
+                <p>Email: campgo@gmail.com</p>
+                <p>Instagram: @campgo</p>
+            <?php endif; ?>
         </div>
 
         <!-- Layanan -->

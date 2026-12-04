@@ -1,63 +1,78 @@
-
 <?php
-session_start();
+require_once __DIR__ . '/../includes/auth.php';
 
 // Jika sudah login, arahkan ke dashboard sesuai role
 if (isset($_SESSION['user_id'])) {
-
-    if ($_SESSION['role'] === 'customer') {
-        header("Location: index.php");
-    } elseif ($_SESSION['role'] === 'staff') {
-        header("Location: ../staff/index.php");
-    } elseif ($_SESSION['role'] === 'admin') {
-        header("Location: ../admin/index.php");
-    }
-
-    exit;
+    redirect(dashboardPath($_SESSION['role'] ?? 'customer'));
 }
-?>
 
+$old = pull_old();
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - CampGo</title>
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/auth.css">
 </head>
-<body>
+<body class="au-body">
+<div class="au-wrap">
 
-    <h2>Daftar Akun CampGo</h2>
-    <p>Buat akun untuk mulai menggunakan CampGo.</p>
+    <?php include __DIR__ . '/../includes/auth_side.php'; ?>
 
-    <form action="proses_register.php" method="POST">
+    <main class="au-main">
+        <div class="au-card">
 
-        <label>Nama Lengkap:</label><br>
-        <input type="text" name="full_name" required>
-        <br><br>
+            <a class="au-back" href="<?= BASE_URL ?>/index.php">&larr; Kembali ke beranda</a>
 
-        <label>Email:</label><br>
-        <input type="email" name="email" required>
-        <br><br>
+            <h1>Daftar Akun CampGo</h1>
+            <p class="au-sub">Buat akun untuk mulai menggunakan CampGo.</p>
 
-        <label>Nomor Telepon:</label><br>
-        <input type="text" name="phone" required>
-        <br><br>
+            <?= flash_render(); ?>
 
-        <label>Password:</label><br>
-        <input type="password" name="password" minlength="8" required>
-        <br><br>
+            <form action="proses_register.php" method="POST">
+                <?= csrf_field(); ?>
 
-        <label>Alamat:</label><br>
-        <textarea name="address" required></textarea>
-        <br><br>
+                <div class="au-field">
+                    <label for="full_name">Nama Lengkap</label>
+                    <input type="text" id="full_name" name="full_name" maxlength="120" autocomplete="name" value="<?= h($old['full_name'] ?? ''); ?>" required>
+                </div>
 
-        <button type="submit">Daftar</button>
+                <div class="au-row2">
+                    <div class="au-field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" maxlength="150" autocomplete="email" value="<?= h($old['email'] ?? ''); ?>" required>
+                    </div>
 
-    </form>
+                    <div class="au-field">
+                        <label for="phone">Nomor Telepon</label>
+                        <input type="text" id="phone" name="phone" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" value="<?= h($old['phone'] ?? ''); ?>" required>
+                    </div>
+                </div>
 
-    <p>Sudah punya akun?
-        <a href="login.php">Login di sini</a>
-    </p>
+                <div class="au-field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    <span class="au-hint">Minimal 8 karakter.</span>
+                </div>
 
+                <div class="au-field">
+                    <label for="address">Alamat</label>
+                    <textarea id="address" name="address" rows="3" autocomplete="street-address" required><?= h($old['address'] ?? ''); ?></textarea>
+                </div>
+
+                <button type="submit" class="au-btn">Daftar</button>
+            </form>
+
+            <p class="au-alt">Sudah punya akun?
+                <a href="login.php">Login di sini</a>
+            </p>
+
+        </div>
+    </main>
+
+</div>
 </body>
 </html>

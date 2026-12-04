@@ -1,0 +1,199 @@
+/* =================================
+   CAMPGO - STYLE TAMBAHAN HOMEPAGE (Frontend 1 / Naila)
+   Dimuat bersama katalog.css dan artikel.css (kartu, grid, tombol).
+   Class diawali "hm-" supaya tidak bentrok dengan style.css.
+================================= */
+
+/* Ritme jarak homepage: 60px di antara bagian (sama dengan .advantages/.how-to di style.css) */
+.hm-section {
+    padding: 60px 0;
+}
+
+/* Bagian putih yang berurutan: jarak cukup sekali saja (tidak dobel) */
+.hm-section + .hm-section,
+.hm-section + .advantages,
+.advantages + .hm-section,
+.how-to + .hm-section {
+    padding-top: 0;
+}
+
+.hm-more {
+    margin-top: 34px;
+    text-align: center;
+}
+
+/* ---------- Tentang CampGo ---------- */
+html {
+    scroll-behavior: smooth;
+}
+
+.hm-tentang {
+    scroll-margin-top: 90px; /* supaya judul tidak tertutup navbar yang menempel */
+}
+
+.hm-tentang-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+}
+
+.hm-label {
+    color: #c58b3b;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hm-tentang-teks h2 {
+    margin: 10px 0 14px;
+    font-size: 32px;
+    line-height: 1.25;
+    color: var(--cg-hijau);
+}
+
+.hm-tentang-teks p {
+    margin: 0 0 14px;
+    color: var(--cg-teks-redup);
+}
+
+.hm-tentang-teks .hm-slogan {
+    margin: 22px 0 0;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--cg-emas-gelap);
+}
+
+.hm-nilai-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.hm-nilai {
+    padding: 22px 20px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.hm-nilai strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 16px;
+    color: var(--cg-hijau-sedang);
+}
+
+.hm-nilai span {
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+/* ---------- Kartu di homepage: selalu rata tengah ---------- */
+/* Di katalog, kartu mengisi dari kiri. Di homepage dibuat di tengah
+   supaya serasi dengan judul bagian, termasuk saat isinya cuma 1-3 kartu. */
+.hm-section .kt-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 320px));
+    justify-content: center;
+}
+
+/* ---------- Kategori ---------- */
+.hm-kategori-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 260px));
+    justify-content: center; /* tetap di tengah, serasi dengan judul bagian */
+    gap: 16px;
+}
+
+.hm-kategori {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* jumlah barang selalu sejajar di bawah */
+    gap: 10px;
+    min-height: 130px;
+    padding: 22px 20px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.hm-kategori strong {
+    display: block;
+    font-size: 17px;
+    line-height: 1.3;
+    color: var(--cg-hijau-sedang);
+}
+
+.hm-kategori span {
+    font-size: 13px;
+    color: var(--cg-teks-redup);
+}
+
+.hm-kategori:hover {
+    border-color: var(--cg-emas);
+    transform: translateY(-2px);
+}
+
+/* ---------- Ajakan & kontak ---------- */
+.hm-cta {
+    padding: 64px 0;
+    background: var(--cg-hijau-tua);
+    color: #ffffff;
+    text-align: center;
+}
+
+.hm-cta h2 {
+    margin: 0 0 10px;
+    font-size: 30px;
+}
+
+.hm-cta p {
+    max-width: 540px;
+    margin: 0 auto 26px;
+    color: #c9d6cd;
+}
+
+.hm-cta-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.hm-cta .kt-btn-outline {
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
+.hm-cta .kt-btn-outline:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--cg-hijau-tua);
+}
+
+@media (max-width: 860px) {
+    .hm-tentang-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hm-nilai-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .hm-section,
+    .advantages,
+    .how-to {
+        padding: 44px 0;
+    }
+
+    .hm-cta h2 {
+        font-size: 25px;
+    }
+}
