@@ -85,3 +85,10 @@ Wajib: jalankan `database/migrasi_01_pembayaran_dan_aduan.sql` (Adel menggabungk
 | Adel: denda | `buatPembayaranDenda($conn, $bookingId, $jumlah, $metode)` di `includes/payment_service.php` |
 
 Temuan 4: `dashboardPath()` dan `requireRole('admin')` sudah mengarahkan admin ke `admin/index.php`; kode login tidak diubah untuk ini.
+
+## Hasil uji (Irul)
+Tanggal: ...  Browser: ...
+- [ ] Blokir akun: login ditolak
+- [ ] Aktifkan akun: bisa login lagi
+- [ ] Reservasi transfer dan unggah bukti
+- [ ] Verifikasi staff: booking terkonfirmasi
