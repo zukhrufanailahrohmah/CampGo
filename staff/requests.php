@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/rental_operations_service.php';
+/** @var mysqli $conn */
 requireRole('staff');
 $module = (string)($_GET['module'] ?? 'cancellations');
 $config = [
