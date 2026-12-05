@@ -65,7 +65,7 @@ $extraCss = ['app-pages.css'];
 include __DIR__ . '/../includes/panel_header.php';
 ?>
 <div class="page-wrap">
-    <h1>Isi Paket Camping</h1>
+    <h1>Isi Paket Camping</h1><p class="pn-lead">Atur perlengkapan dan jumlah unit yang termasuk dalam paket toko.</p>
     <?= flash_render() ?>
     <?php $inventoryActive = 'package_items'; include __DIR__ . '/../includes/inventory_navigation.php'; ?>
 
@@ -129,7 +129,7 @@ include __DIR__ . '/../includes/panel_header.php';
                     <td><?= h($r['equipment_name']) ?></td>
                     <td><?= (int) $r['quantity'] ?> unit</td>
                     <td>
-                        <a href="<?= h(url($back . '?edit=' . (int)$r['package_item_id'])) ?>">Edit</a>
+                        <a class="btn btn-light" href="<?= h(url($back . '?edit=' . (int)$r['package_item_id'])) ?>">Edit</a>
                         <form method="post" action="<?= h(url($back)) ?>" style="display:inline" onsubmit="return confirm('Hapus barang ini dari paket?');">
                             <?= csrf_field() ?>
                             <input type="hidden" name="package_item_id" value="<?= (int) $r['package_item_id'] ?>">
