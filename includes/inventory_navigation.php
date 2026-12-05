@@ -13,7 +13,7 @@ $inventoryLinks = [
     ['contacts', 'Kontak', $inventoryManagePath . '?module=contacts'],
 ];
 ?>
-<nav aria-label="Menu pengelolaan inventaris" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px">
+<nav aria-label="Menu pengelolaan inventaris" class="pn-tabs">
 <?php foreach ($inventoryLinks as [$key, $label, $path]): ?>
     <a class="btn btn-light" href="<?= h(url($path)) ?>"
        <?php if (($inventoryActive ?? '') === $key): ?>aria-current="page"<?php endif; ?>><?= h($label) ?></a>

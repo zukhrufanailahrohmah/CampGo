@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/booking_service.php';
+require_once __DIR__ . '/../../includes/cart_functions.php';
 
 requireRole('customer');
 require_post_csrf('customer/booking/form.php');
@@ -18,5 +19,6 @@ try {
     redirect('customer/booking/form.php');
 }
 
+cgCartConsume($_POST); // Kurangi keranjang hanya setelah transaksi berhasil.
 flash('success', 'Reservasi berhasil dibuat. Kode booking kamu: ' . $hasil['booking_code']);
 redirect('customer/history/detail.php?code=' . urlencode($hasil['booking_code']));

@@ -70,7 +70,7 @@ $categories=dbFetchAll($conn,'SELECT category_id,category_name FROM categories O
 $panelTitle='Kelola '.$config['name'];$activeMenu=in_array($module,['articles'],true)?'artikel':'inventaris';$extraCss=['app-pages.css'];
 include __DIR__.'/../includes/panel_header.php';
 ?>
-<div class="page-wrap"><h1><?=h($config['name'])?></h1><?=flash_render()?>
+<div class="page-wrap"><h1><?=h($config['name'])?></h1><p class="pn-lead">Kelola data CampGo melalui daftar, tambah, edit dan hapus data.</p><?=flash_render()?>
 <?php if ($module !== 'articles'): ?>
 <?php $inventoryActive = $module; include __DIR__ . '/../includes/inventory_navigation.php'; ?>
 <?php endif; ?>
@@ -119,7 +119,7 @@ $backLabels = [
 <?php else: ?>
 <?php if ($module === 'equipment'): ?>
 <div class="card">
-  <form method="get" action="<?=h(url($campgoManagePath ?? 'staff/manage.php'))?>">
+  <form class="pn-filter-form" method="get" action="<?=h(url($campgoManagePath ?? 'staff/manage.php'))?>">
     <input type="hidden" name="module" value="equipment">
     <div class="form-row"><label for="stock_start">Tanggal Mulai</label>
       <input id="stock_start" name="stock_start" type="date" value="<?=h($stockStart)?>" required>
@@ -144,13 +144,13 @@ $backLabels = [
  <td><?= (int)$r['stock_unavailable'] ?></td>
  <td><?= $stock === null ? '—' : (int)$stock['sedang_disewa'] ?></td>
  <td><?= $stock === null ? '—' : (int)$stock['sisa_tersedia'] ?></td>
- <td><a href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></td>
+ <td><a class="btn btn-light" href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></td>
 </tr><?php endforeach;?>
 <?php if(!$rows):?><tr><td colspan="7">Belum ada data.</td></tr><?php endif;?>
 </tbody></table></div>
 <?php else: ?>
 <div class="table-scroll"><table class="tbl"><tr><th>ID</th><th>Nama / judul</th><th>Keterangan</th><th>Aksi</th></tr>
-<?php foreach($rows as $r):?><tr><td><?= (int)$r[$pk] ?></td><td><?=h($r['equipment_name']??$r['category_name']??$r['package_name']??$r['label']??$r['title']??'')?></td><td><?=h($r['item_status']??$r['package_status']??$r['article_status']??$r['contact_type']??$r['description']??'')?></td><td><a href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></td></tr><?php endforeach;?>
+<?php foreach($rows as $r):?><tr><td><?= (int)$r[$pk] ?></td><td><?=h($r['equipment_name']??$r['category_name']??$r['package_name']??$r['label']??$r['title']??'')?></td><td><?=h($r['item_status']??$r['package_status']??$r['article_status']??$r['contact_type']??$r['description']??'')?></td><td><a class="btn btn-light" href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></td></tr><?php endforeach;?>
 <?php if(!$rows):?><tr><td colspan="4">Belum ada data.</td></tr><?php endif;?></table></div>
 <?php endif; ?>
 <?php endif; // Tutup tampilan daftar; form tambah/edit berdiri sendiri. ?>

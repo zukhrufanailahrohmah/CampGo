@@ -17,18 +17,24 @@ $extraCss = ['app-pages.css'];
 include __DIR__ . '/../../includes/panel_header.php';
 ?>
 <div class="page-wrap">
-    <h1><?= h($b['booking_code']); ?></h1>
+    <div class="pn-section-top"><div><p class="pn-eyebrow">Operasional / Detail reservasi</p><h1><?= h($b['booking_code']); ?></h1><p class="pn-lead">Periksa pesanan, rincian barang, dan pembayaran.</p></div><a class="btn btn-light" href="index.php">← Kembali ke transaksi</a></div>
     <?= flash_render(); ?>
 
-    <div class="card">
-        <p>Status: <?= badge('booking', $b['booking_status']); ?> | Dibuat: <?= h($b['created_at']); ?></p>
-        <p><strong><?= h($b['customer_name']); ?></strong> | <?= h($b['customer_phone']); ?> | <?= h($b['user_email']); ?></p>
-        <p>Periode: <?= tgl($b['start_date']); ?> s/d <?= tgl($b['end_date']); ?> | <?= h(label_status('pickup', $b['pickup_method'])); ?></p>
-        <?php if ($b['delivery_address']): ?><p>Alamat antar: <?= h($b['delivery_address']); ?></p><?php endif; ?>
-        <?php if ($b['customer_notes']): ?><p>Catatan: <?= h($b['customer_notes']); ?></p><?php endif; ?>
-    </div>
+    <section class="card"><h2>Informasi reservasi</h2>
+    <dl class="pn-facts">
+      <div><dt>Status booking</dt><dd><?= badge('booking',$b['booking_status']) ?></dd></div>
+      <div><dt>Nama pelanggan</dt><dd><?= h($b['customer_name']) ?></dd></div>
+      <div><dt>Dibuat pada</dt><dd><?= h($b['created_at']) ?></dd></div>
+      <div><dt>Telepon</dt><dd><?= h($b['customer_phone']) ?></dd></div>
+      <div><dt>Email</dt><dd><?= h($b['user_email']) ?></dd></div>
+      <div><dt>Periode sewa</dt><dd><?= tgl($b['start_date']) ?> – <?= tgl($b['end_date']) ?></dd></div>
+      <div><dt>Pengambilan</dt><dd><?= h(label_status('pickup',$b['pickup_method'])) ?></dd></div>
+      <div><dt>Total booking</dt><dd><?= rupiah($b['total_amount']) ?></dd></div>
+      <?php if ($b['delivery_address']): ?><div class="pn-wide"><dt>Alamat antar</dt><dd><?= h($b['delivery_address']) ?></dd></div><?php endif; ?>
+      <?php if ($b['customer_notes']): ?><div class="pn-wide"><dt>Catatan pelanggan</dt><dd><?= h($b['customer_notes']) ?></dd></div><?php endif; ?>
+    </dl></section>
 
-    <h2>Barang</h2>
+    <h2>Rincian perlengkapan</h2>
     <div class="table-scroll">
         <table class="tbl">
             <tr>
@@ -62,13 +68,13 @@ include __DIR__ . '/../../includes/panel_header.php';
         </table>
     </div>
 
-    <h2>Pembayaran</h2>
+    <h2>Verifikasi pembayaran</h2>
+    <?php if (!$d['payments']): ?><div class="card pn-empty">Belum ada data pembayaran.</div><?php endif; ?>
     <?php foreach ($d['payments'] as $p): ?>
         <div class="card">
-            <p><?= h(label_status('method', $p['payment_method'])); ?> | <?= h($p['payment_type']); ?> | Kanal: <?= h(labelKanal($p['payment_channel'] ?? null)); ?> |
-                <?= rupiah($p['amount']); ?> | <?= badge('payment', $p['payment_status']); ?></p>
+            <dl class="pn-facts"><div><dt>Jenis pembayaran</dt><dd><?= h(['full_payment'=>'Pembayaran sewa','extension'=>'Perpanjangan','fine'=>'Denda'][$p['payment_type']] ?? $p['payment_type']) ?></dd></div><div><dt>Metode / kanal</dt><dd><?= h(label_status('method',$p['payment_method'])) ?> / <?= h(labelKanal($p['payment_channel'] ?? null)) ?></dd></div><div><dt>Nominal</dt><dd><?= rupiah($p['amount']) ?></dd></div><div><dt>Status bayar</dt><dd><?= badge('payment',$p['payment_status']) ?></dd></div></dl>
             <?php if ($p['proof_image']): ?>
-                <p><a href="bukti.php?payment_id=<?= (int)$p['payment_id']; ?>" target="_blank">Lihat bukti transfer</a></p>
+                <p><a href="bukti.php?payment_id=<?= (int)$p['payment_id']; ?>" target="_blank" rel="noopener">Lihat bukti transfer</a></p>
             <?php endif; ?>
             <?php if ($p['verification_notes']): ?><p class="muted">Catatan verifikasi: <?= h($p['verification_notes']); ?></p><?php endif; ?>
 
@@ -96,6 +102,6 @@ include __DIR__ . '/../../includes/panel_header.php';
             <?php endif; ?>
         </div>
     <?php endforeach; ?>
-    <p><a href="index.php">&larr; Kembali ke daftar</a></p>
+    <p><a class="btn btn-light" href="index.php">&larr; Kembali ke daftar</a></p>
 </div>
 <?php include __DIR__ . '/../../includes/panel_footer.php'; ?>

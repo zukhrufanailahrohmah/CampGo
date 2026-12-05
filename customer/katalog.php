@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/katalog_functions.php';
+require_once __DIR__ . '/../includes/cart_functions.php';
 
 // ---------- Baca filter dari URL ----------
 $q = trim((string)($_GET['q'] ?? ''));
@@ -115,6 +116,7 @@ include __DIR__ . '/../includes/navbar.php';
                                     <div class="kt-harga"><?= h(rupiah($p['price_per_day'])) ?> <small>/ hari</small></div>
                                 </div>
                                 <a class="kt-btn kt-btn-outline" href="<?= h($detail) ?>">Lihat isi paket</a>
+                                <?php cgCartAddControl('packages', (int)$p['package_id']); ?>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -147,6 +149,7 @@ include __DIR__ . '/../includes/navbar.php';
                                     <?php endif; ?>
                                 </div>
                                 <a class="kt-btn kt-btn-outline" href="<?= h($detail) ?>">Lihat detail</a>
+                                <?php if ($sisa > 0) cgCartAddControl('items', (int)$b['equipment_id']); ?>
                             </div>
                         </article>
                     <?php endforeach; ?>
