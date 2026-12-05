@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/katalog_functions.php';
+require_once __DIR__ . '/../includes/cart_functions.php';
 
 $jenis = ($_GET['jenis'] ?? '') === 'paket' ? 'paket' : 'barang';
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -38,7 +39,7 @@ if (!$item) {
 
 $nama = $jenis === 'paket' ? $item['package_name'] : $item['equipment_name'];
 $sisa = $jenis === 'barang' ? ktSisaStok($item) : null;
-$linkSewa = url('customer/booking/form.php');
+$linkSewa = url('customer/booking/form.php?jenis=' . $jenis . '&id=' . (int)$id);
 
 $pageTitle = $nama . ' - CampGo';
 $extraCss = ['katalog.css'];
@@ -80,6 +81,7 @@ include __DIR__ . '/../includes/navbar.php';
                 <div class="kt-aksi">
                     <?php if ($jenis === 'paket' || $sisa > 0): ?>
                         <a class="btn-primary" href="<?= h($linkSewa) ?>">Sewa sekarang</a>
+                        <?php cgCartAddControl($jenis === 'paket' ? 'packages' : 'items', (int)$id); ?>
                     <?php else: ?>
                         <span class="kt-btn kt-btn-mati">Stok habis</span>
                     <?php endif; ?>
