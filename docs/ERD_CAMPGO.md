@@ -1,4 +1,4 @@
-# ERD CampGo (mengikuti SQL kelompok, 20 tabel)
+# ERD CampGo (mengikuti SQL kelompok, 21 tabel)
 
 Diagram Mermaid di bawah menampilkan hubungan utama antartabel. Kolom PK/FK dan detail tipe data tetap mengacu pada `database/campgo_db.sql` sebagai sumber utama.
 
@@ -18,6 +18,9 @@ erDiagram
     booking_packages |o--o{ booking_details : rincian_paket
     booking_details ||--o{ handover_items : serah_terima
     bookings ||--o{ payments : dibayar
+    bookings ||--o{ complaints : terkait
+    users ||--o{ complaints : mengajukan
+    users |o--o{ complaints : menangani
     extensions |o--o{ payments : pembayaran_perpanjangan
     bookings ||--o| deliveries : logistik
     bookings ||--o| cancellations : dibatalkan
@@ -78,6 +81,7 @@ erDiagram
         bigint payment_id PK
         bigint booking_id FK
         bigint extension_id FK
+        enum payment_channel
     }
     deliveries {
         bigint delivery_id PK
@@ -112,9 +116,18 @@ erDiagram
         bigint log_id PK
         bigint user_id FK
     }
+    complaints {
+        bigint complaint_id PK
+        bigint booking_id FK
+        bigint user_id FK
+        bigint handled_by FK
+        enum complaint_status
+    }
     contacts {
         bigint contact_id PK
     }
 ```
 
 **Catatan:** `contacts` berdiri sendiri. Foreign key petugas pada tabel operasi (`processed_by`, `checked_by`, `received_by`, dan sebagainya) mengarah ke `users`, tetapi tidak digambar seluruhnya agar diagram tetap terbaca. Kardinalitas mengacu pada kombinasi FK dan UNIQUE di SQL; relasi paket booking bersifat opsional.
+
+**Migrasi 01:** `payments.payment_channel` bersifat nullable dengan pilihan `bank_bca`, `bank_bri`, `qris`, dan `cash`. Setiap aduan terkait satu booking dan satu pengguna pengaju; petugas penanganan (`handled_by`) bersifat opsional.
