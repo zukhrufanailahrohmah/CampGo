@@ -9,7 +9,7 @@ $inventoryLinks = [
     ['equipment', 'Barang', $inventoryManagePath . '?module=equipment'],
     ['packages', 'Paket', $inventoryManagePath . '?module=packages'],
     ['package_items', 'Isi Paket', $inventoryPackagePath],
-    ['stock', 'Penyesuaian Stok', $inventoryStockPath],
+    ['stock', 'Riwayat Stok', $inventoryStockPath],
     ['contacts', 'Kontak', $inventoryManagePath . '?module=contacts'],
 ];
 ?>

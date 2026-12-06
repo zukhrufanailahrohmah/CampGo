@@ -24,7 +24,7 @@ $menuOperasional = [
     ['reschedule',   'Reschedule',   'staff/reschedules/index.php'],
     ['antar-jemput', 'Antar-Jemput', 'staff/deliveries/index.php'],
     ['pengembalian', 'Pengembalian', 'staff/returns/index.php'],
-    ['inventaris',   'Inventaris',   'staff/equipment/index.php'],
+    ['inventaris',   'Inventaris',   $role === 'admin' ? 'admin/equipment/index.php?module=categories' : 'staff/manage.php?module=categories'],
     ['artikel',      'Artikel',      'staff/articles/index.php'],
 ];
 

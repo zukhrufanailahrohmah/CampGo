@@ -488,6 +488,8 @@ CREATE TABLE IF NOT EXISTS return_details (
     condition_notes TEXT NULL,
     damage_description TEXT NULL,
     replacement_cost DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    replacement_unit_value DECIMAL(12,2) NULL,
+    damage_unit_cost DECIMAL(12,2) NULL,
     CONSTRAINT fk_return_details_return
       FOREIGN KEY (return_id) REFERENCES returns(return_id)
       ON UPDATE CASCADE ON DELETE CASCADE,

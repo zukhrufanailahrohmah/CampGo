@@ -107,6 +107,9 @@ erDiagram
         bigint return_detail_id PK
         bigint return_id FK
         bigint equipment_id FK
+        decimal replacement_cost
+        decimal replacement_unit_value
+        decimal damage_unit_cost
     }
     articles {
         bigint article_id PK
