@@ -28,6 +28,24 @@ $menuOperasional = [
     ['artikel',      'Artikel',      'staff/articles/index.php'],
 ];
 
+// Ikon SVG lokal; tidak membutuhkan CDN.
+$pnIcons = [
+    'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    'transaksi' => '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/>',
+    'pembatalan' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 3 6 5m0-5-6 5"/>',
+    'perpanjangan' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v6m-3-3h6"/>',
+    'reschedule' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    'antar-jemput' => '<path d="M2 5h12v12H2zm12 5h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+    'pengembalian' => '<path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4M12 11v11m-4-8 3 3 5-5"/>',
+    'inventaris' => '<path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4M12 11v11"/>',
+    'artikel' => '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
+    'laporan' => '<path d="M3 3v18h18M7 17v-5m5 5V6m5 11V9"/>',
+    'akun' => '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>',
+    'log' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4 3v5h5"/>'
+];
+$pnIcon = static function ($key) use ($pnIcons) {
+    return '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' . ($pnIcons[$key] ?? '') . '</svg>';
+};
 $menuAdmin = [
     ['laporan', 'Laporan',        'admin/reports/index.php'],
     ['akun',    'Manajemen Akun', 'admin/users/index.php'],
@@ -49,10 +67,11 @@ $menuAdmin = [
         <link rel="stylesheet" href="<?= h(url('assets/css/' . $css)) ?>">
     <?php endforeach; ?>
     <!-- CSS panel (Nisa), dimuat terakhir -->
-    <link rel="stylesheet" href="<?= h(url('assets/css/panel.css')) ?>">
+    <link rel="stylesheet" href="<?= h(url('assets/css/panel.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/panel.css') ?>">
 </head>
 
 <body class="pn-body">
+    <a class="pn-skip" href="#pnContent">Lewati navigasi</a>
 
     <div class="pn-layout">
 
@@ -61,17 +80,17 @@ $menuAdmin = [
             <a href="<?= h(url('index.php')) ?>" class="pn-logo">Camp<span>Go.</span></a>
             <p class="pn-role-label"><?= $role === 'admin' ? 'Panel Admin' : 'Panel Staff' ?></p>
 
-            <nav class="pn-menu">
+            <nav class="pn-menu" aria-label="Navigasi panel">
                 <?php foreach ($menuOperasional as [$key, $label, $path]): ?>
                     <a href="<?= h(url($path)) ?>"
-                        class="<?= $activeMenu === $key ? 'active' : '' ?>"><?= h($label) ?></a>
+                        class="<?= $activeMenu === $key ? 'active' : '' ?>" <?= $activeMenu === $key ? 'aria-current="page"' : '' ?>><?= $pnIcon($key) ?><span><?= h($label) ?></span></a>
                 <?php endforeach; ?>
 
                 <?php if ($role === 'admin'): ?>
                     <p class="pn-menu-title">Khusus Admin</p>
                     <?php foreach ($menuAdmin as [$key, $label, $path]): ?>
                         <a href="<?= h(url($path)) ?>"
-                            class="<?= $activeMenu === $key ? 'active' : '' ?>"><?= h($label) ?></a>
+                            class="<?= $activeMenu === $key ? 'active' : '' ?>" <?= $activeMenu === $key ? 'aria-current="page"' : '' ?>><?= $pnIcon($key) ?><span><?= h($label) ?></span></a>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </nav>
@@ -79,18 +98,22 @@ $menuAdmin = [
             <a href="<?= h(url('customer/logout.php')) ?>" class="pn-logout">Keluar</a>
         </aside>
 
-        <div class="pn-overlay" id="pnOverlay"></div>
+        <div class="pn-overlay" id="pnOverlay" aria-hidden="true"></div>
 
         <!-- KONTEN -->
         <div class="pn-main">
 
             <header class="pn-topbar">
-                <button class="pn-burger" id="pnBurger" aria-label="Buka menu">☰</button>
+                <button type="button" class="pn-burger" id="pnBurger" aria-label="Buka menu" aria-controls="pnSidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg></button>
                 <h1 class="pn-page-title"><?= h($panelTitle) ?></h1>
-                <div class="pn-user">
-                    <span class="pn-user-name"><?= h($namaUser) ?></span>
-                    <span class="pn-user-role"><?= h(ucfirst($role)) ?></span>
+                <div class="pn-user"><span class="pn-avatar" aria-hidden="true"><?= h(strtoupper(substr($namaUser, 0, 1))) ?></span>
+                    <div>
+                        <span class="pn-user-name"><?= h($namaUser) ?></span>
+                        <span class="pn-user-role"><?= h(ucfirst($role)) ?></span>
+                    </div>
                 </div>
             </header>
 
-            <main class="pn-content">
+            <main class="pn-content" id="pnContent" tabindex="-1">
