@@ -196,12 +196,35 @@
 }
 
 .kt-foto-kosong {
+    position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 2px;
     background: linear-gradient(135deg, #244b35, #173d2b);
     color: #9db5a5;
+}
+
+.kt-foto-huruf {
+    font-size: 56px;
+    font-weight: bold;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.kt-foto-merek {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
     font-size: 13px;
+    font-weight: bold;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+}
+
+.kt-foto-merek b {
+    color: #e5ae59;
 }
 
 .kt-card-body {

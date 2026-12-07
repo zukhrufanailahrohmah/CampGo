@@ -76,3 +76,10 @@ function atKartuArtikelHtml(array $a): string
     <?php
     return ob_get_clean();
 }
+
+// Perkiraan waktu baca (200 kata per menit, minimal 1 menit).
+function atMenitBaca(?string $teks): int
+{
+    $kata = count(preg_split('/\s+/u', trim((string)$teks), -1, PREG_SPLIT_NO_EMPTY));
+    return max(1, (int)ceil($kata / 200));
+}

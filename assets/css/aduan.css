@@ -1,0 +1,275 @@
+/* =================================
+   CAMPGO - STYLE ADUAN (Frontend 1 / Naila)
+   Sisi customer (bersama katalog.css, akun.css, riwayat.css) dan sisi staf (dalam layout panel).
+   Class diawali "ad-".
+================================= */
+
+.ad-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ad-status-open {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.ad-status-in_progress {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.ad-status-resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* ---------- Sisi customer ---------- */
+.ad-kolom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.ad-h2 {
+    margin-top: 0;
+}
+
+.ak-field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d9d9cc;
+    border-radius: 6px;
+    background: #ffffff;
+    font: inherit;
+    color: var(--cg-teks);
+}
+
+.ak-field select:focus {
+    outline: none;
+    border-color: var(--cg-emas);
+    box-shadow: 0 0 0 3px rgba(214, 155, 69, 0.25);
+}
+
+.rw-pengajuan.ad-st-open {
+    border-left-color: #f59e0b;
+}
+
+.rw-pengajuan.ad-st-in_progress {
+    border-left-color: #3b82f6;
+}
+
+.rw-pengajuan.ad-st-resolved {
+    border-left-color: #16a34a;
+}
+
+/* ---------- Sisi staf (dalam panel) ---------- */
+.ad-wrap {
+    --ad-hijau: #244b35;
+    --ad-hijau-sedang: #28563b;
+    --ad-emas: #d69b45;
+    --ad-emas-gelap: #bd8130;
+    --ad-garis: #e9e9df;
+    --ad-redup: #666666;
+    max-width: 920px;
+}
+
+.pn-content .flash {
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.pn-content .flash-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.pn-content .flash-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.ad-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.ad-filter a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--ad-garis);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--ad-hijau);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.ad-filter a span {
+    font-size: 12px;
+    color: var(--ad-redup);
+}
+
+.ad-filter a.aktif {
+    background: #173d2b;
+    border-color: #173d2b;
+    color: #ffffff;
+}
+
+.ad-filter a.aktif span {
+    color: #e5ae59;
+}
+
+.ad-kosong {
+    padding: 32px;
+    border: 1px dashed var(--ad-garis);
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: center;
+    color: var(--ad-redup);
+}
+
+.ad-kartu {
+    margin-bottom: 18px;
+    padding: 20px 22px;
+    background: #ffffff;
+    border: 1px solid var(--ad-garis);
+    border-left: 4px solid var(--ad-garis);
+    border-radius: 12px;
+}
+
+.ad-kartu.ad-st-open {
+    border-left-color: #f59e0b;
+}
+
+.ad-kartu.ad-st-in_progress {
+    border-left-color: #3b82f6;
+}
+
+.ad-kartu.ad-st-resolved {
+    border-left-color: #16a34a;
+}
+
+.ad-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 14px;
+}
+
+.ad-kepala h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: var(--ad-hijau);
+}
+
+.ad-meta {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ad-redup);
+}
+
+.ad-meta a {
+    color: var(--ad-hijau-sedang);
+    font-weight: 600;
+}
+
+.ad-isi {
+    margin: 12px 0 16px;
+    font-size: 14px;
+}
+
+.ad-form {
+    padding-top: 14px;
+    border-top: 1px solid var(--ad-garis);
+}
+
+.ad-baris {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.ad-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 160px;
+}
+
+.ad-lebar {
+    flex: 1;
+    min-width: 240px;
+}
+
+.ad-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ad-hijau-sedang);
+}
+
+.ad-field select,
+.ad-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d9d9cc;
+    border-radius: 6px;
+    background: #ffffff;
+    font: inherit;
+    font-size: 14px;
+}
+
+.ad-field select:focus,
+.ad-field textarea:focus {
+    outline: none;
+    border-color: var(--ad-emas);
+    box-shadow: 0 0 0 3px rgba(214, 155, 69, 0.25);
+}
+
+.ad-bawah {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.ad-bawah small {
+    color: var(--ad-redup);
+}
+
+.ad-btn {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ad-emas);
+    color: #ffffff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.ad-btn:hover {
+    background: var(--ad-emas-gelap);
+}
+
+@media (max-width: 860px) {
+    .ad-kolom {
+        grid-template-columns: 1fr;
+    }
+}

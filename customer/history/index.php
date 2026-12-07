@@ -35,7 +35,7 @@ include __DIR__ . '/../../includes/navbar.php';
                     <article class="rw-item">
                         <div>
                             <a class="rw-kode-link" href="detail.php?code=<?= urlencode($r['booking_code']); ?>"><?= h($r['booking_code']); ?></a>
-                            <p class="rw-meta"><?= tgl($r['start_date']); ?> - <?= tgl($r['end_date']); ?></p>
+                            <p class="rw-meta"><?= tglIndo($r['start_date'], true); ?> - <?= tglIndo($r['end_date'], true); ?></p>
                             <p class="rw-meta"><?= h(label_status('pickup', $r['pickup_method'])); ?></p>
                         </div>
 
