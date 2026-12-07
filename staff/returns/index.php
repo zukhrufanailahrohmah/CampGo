@@ -93,14 +93,65 @@ $panelTitle='Pengembalian';$activeMenu='pengembalian';$extraCss=['app-pages.css'
 <?php if(!$rows):?><tr><td colspan="6" class="pn-empty">Tidak ada pengembalian aktif.</td></tr><?php endif;?></tbody></table></div></div>
 <?php endif;?>
 <?php if($selected):$b=$selected;$items=dbFetchAll($conn,'SELECT bd.equipment_id,e.equipment_name,SUM(bd.quantity) qty FROM booking_details bd JOIN equipment e ON e.equipment_id=bd.equipment_id WHERE bd.booking_id=? GROUP BY bd.equipment_id,e.equipment_name','i',[$b['booking_id']]);?>
-<div class="card"><h2>Periksa: <?=h($b['booking_code'])?> – <?=h($b['customer_name'])?></h2><p>Batas kembali: <?=tgl($b['end_date'])?> | Status pengembalian: <?=h($returnStatusLabel($b['return_pickup_status']))?></p>
-<?php $method=$b['return_method']??'customer_returns_to_store';$schedule=empty($b['return_pickup_schedule'])?'':str_replace(' ','T',substr($b['return_pickup_schedule'],0,16));$address=$b['return_pickup_address']??'';?>
-<form method="post"><?=csrf_field()?><input type="hidden" name="booking_id" value="<?=(int)$b['booking_id']?>">
-<div class="form-row"><label for="return-method">Metode</label><select name="method" id="return-method"><option value="customer_returns_to_store" <?=$method==='customer_returns_to_store'?'selected':''?>>Customer kembali ke toko</option><option value="staff_pickup" <?=$method==='staff_pickup'?'selected':''?>>Staff jemput</option></select></div>
-<div class="form-row"><label for="return-schedule">Jadwal</label><input type="datetime-local" name="schedule" id="return-schedule" value="<?=h($schedule)?>" required></div>
-<div class="form-row" id="return-address-row" <?=$method!=='staff_pickup'?'hidden style="display:none"':''?>><label for="return-address">Alamat jemput</label><input name="address" id="return-address" value="<?=h($address)?>" <?=$method==='staff_pickup'?'required':'disabled'?>></div>
-<button class="btn" name="action" value="pickup">Atur pengembalian</button></form>
-<script>(function(){const method=document.getElementById('return-method'),row=document.getElementById('return-address-row'),address=document.getElementById('return-address');function update(){const pickup=method.value==='staff_pickup';row.hidden=!pickup;row.style.display=pickup?'':'none';address.disabled=!pickup;address.required=pickup;}method.addEventListener('change',update);update();})();</script>
-<form method="post"><?=csrf_field()?><input type="hidden" name="booking_id" value="<?=(int)$b['booking_id']?>"><h3>Checklist kondisi kembali</h3><p class="muted">Jumlah baik + rusak + hilang harus sama dengan jumlah unit yang dipinjam. Kerusakan atau kehilangan akan dicatat oleh sistem inventaris.</p><div class="table-scroll"><table class="tbl"><tr><th>Barang</th><th>Baik</th><th>Rusak</th><th>Hilang</th><th>Nilai penggantian barang/unit (Rp)</th><th>Ganti rugi kerusakan/unit (Rp)</th></tr><?php foreach($items as $it):$id=(int)$it['equipment_id'];?><tr><td><?=h($it['equipment_name'])?> (<?=(int)$it['qty']?> unit)</td><td><input type="number" name="good[<?=$id?>]" required min="0" max="<?=(int)$it['qty']?>" value="<?=(int)$it['qty']?>"></td><td><input type="number" name="damaged[<?=$id?>]" min="0" max="<?=(int)$it['qty']?>" value="0" required></td><td><input type="number" name="lost[<?=$id?>]" min="0" max="<?=(int)$it['qty']?>" value="0" required></td><td><input type="number" name="replacement_value[<?=$id?>]" min="0" step="0.01" placeholder="Jika rusak/hilang"></td><td><input type="number" name="damage_cost[<?=$id?>]" min="0" step="0.01" placeholder="Jika rusak"></td></tr><?php endforeach;?></table></div><div class="form-row"><label>Catatan pemeriksaan</label><textarea name="notes" placeholder="Detail kerusakan/kehilangan jika ada"></textarea></div><button class="btn" name="action" value="complete" onclick="return confirm('Barang sudah diperiksa dan kartu identitas dikembalikan?')">Selesaikan pengembalian</button></form></div>
+<div class="card"><h2>Informasi pengembalian</h2><dl class="pn-facts">
+ <div><dt>Kode booking</dt><dd><?=h($b['booking_code'])?></dd></div><div><dt>Customer</dt><dd><?=h($b['customer_name'])?></dd></div>
+ <div><dt>Batas kembali</dt><dd><?=tgl($b['end_date'])?></dd></div><div><dt>Status pengembalian</dt><dd><?=h($returnStatusLabel($b['return_pickup_status']))?></dd></div>
+ <div><dt>Metode</dt><dd><?=h($returnMethodLabel($b['return_method']))?></dd></div>
+ <div><dt>Jadwal kembali</dt><dd><?=h(empty($b['return_pickup_schedule'])?'Belum diatur':date('d/m/Y H:i',strtotime($b['return_pickup_schedule'])))?></dd></div>
+ </dl></div>
+ <div class="card"><h2>Atur jadwal pengembalian</h2>
+ <?php $method=$b['return_method']??'customer_returns_to_store';$schedule=empty($b['return_pickup_schedule'])?'':str_replace(' ','T',substr($b['return_pickup_schedule'],0,16));$address=$b['return_pickup_address']??'';?>
+ <form method="post" class="pn-operation-form"><?=csrf_field()?><input type="hidden" name="booking_id" value="<?=(int)$b['booking_id']?>">
+ <div class="pn-field-grid">
+ <div class="form-row"><label for="return-method">Metode</label><select name="method" id="return-method"><option value="customer_returns_to_store" <?=$method==='customer_returns_to_store'?'selected':''?>>Customer kembali ke toko</option><option value="staff_pickup" <?=$method==='staff_pickup'?'selected':''?>>Staff jemput</option></select></div>
+ <div class="form-row"><label for="return-schedule">Jadwal</label><input type="datetime-local" name="schedule" id="return-schedule" value="<?=h($schedule)?>" required></div>
+ <div class="form-row pn-wide" id="return-address-row" <?=$method!=='staff_pickup'?'hidden style="display:none"':''?>><label for="return-address">Alamat jemput</label><input name="address" id="return-address" value="<?=h($address)?>" <?=$method==='staff_pickup'?'required':'disabled'?>></div>
+ </div><div class="pn-actions"><button class="btn" name="action" value="pickup">Atur pengembalian</button></div></form></div>
+ <script>(function(){const method=document.getElementById('return-method'),row=document.getElementById('return-address-row'),address=document.getElementById('return-address');function update(){const pickup=method.value==='staff_pickup';row.hidden=!pickup;row.style.display=pickup?'':'none';address.disabled=!pickup;address.required=pickup;}method.addEventListener('change',update);update();})();</script>
+ <div class="card"><h2>Checklist kondisi kembali</h2>
+ <form method="post" class="pn-operation-form"><?=csrf_field()?><input type="hidden" name="booking_id" value="<?=(int)$b['booking_id']?>">
+ <p class="pn-notice">Jumlah baik + rusak + hilang harus sama dengan jumlah unit yang dipinjam. Sistem menghitung ganti rugi dan denda keterlambatan saat pengembalian diselesaikan.</p>
+ <?php foreach($items as $it):$id=(int)$it['equipment_id'];$qty=(int)$it['qty'];?>
+ <section class="pn-item-card" data-pn-return-item data-qty="<?=$qty?>">
+ <h3><?=h($it['equipment_name'])?></h3><p class="muted">Jumlah dipinjam: <?=$qty?> unit</p>
+ <div class="pn-quantity-grid">
+ <div class="form-row"><label for="good-<?=$id?>">Baik</label><input id="good-<?=$id?>" data-good type="number" name="good[<?=$id?>]" required min="0" max="<?=$qty?>" value="<?=$qty?>"></div>
+ <div class="form-row"><label for="damaged-<?=$id?>">Rusak</label><input id="damaged-<?=$id?>" data-damaged type="number" name="damaged[<?=$id?>]" min="0" max="<?=$qty?>" value="0" required></div>
+ <div class="form-row"><label for="lost-<?=$id?>">Hilang</label><input id="lost-<?=$id?>" data-lost type="number" name="lost[<?=$id?>]" min="0" max="<?=$qty?>" value="0" required></div>
+ </div><p class="pn-hint" data-quantity-status aria-live="polite"></p>
+ <div class="pn-field-grid">
+ <div class="form-row"><label for="complete-<?=$id?>">Kelengkapan barang</label><select id="complete-<?=$id?>" name="checklist_complete[<?=$id?>]"><option value="1">Lengkap</option><option value="0">Tidak lengkap</option></select></div>
+ <div class="form-row"><label for="item-note-<?=$id?>">Catatan kondisi (opsional)</label><textarea id="item-note-<?=$id?>" name="condition_notes[<?=$id?>]" rows="2" maxlength="2000"></textarea></div>
+ </div>
+ <div class="pn-form-section" data-compensation><h3>Rincian nominal ganti rugi</h3><p class="pn-hint">Isi jika barang rusak atau hilang. Nominal kerusakan per unit tidak boleh melebihi nilai penggantian per unit.</p>
+ <div class="pn-field-grid">
+ <div class="form-row"><label for="replacement-<?=$id?>">Nilai penggantian per unit (Rp)</label><input id="replacement-<?=$id?>" data-replacement type="number" name="replacement_value[<?=$id?>]" min="0" step="0.01" placeholder="Contoh: 150000"></div>
+ <div class="form-row"><label for="damage-cost-<?=$id?>">Biaya kerusakan per unit (Rp)</label><input id="damage-cost-<?=$id?>" data-cost type="number" name="damage_cost[<?=$id?>]" min="0" step="0.01" placeholder="Contoh: 50000"></div>
+ </div></div>
+ <div class="form-row"><label for="damage-note-<?=$id?>">Keterangan kerusakan, kehilangan, atau ketidaklengkapan</label><textarea id="damage-note-<?=$id?>" name="damage_description[<?=$id?>]" rows="2" maxlength="2000" placeholder="Isi bila barang bermasalah; jika memakai catatan umum, salin keterangan terkait ke sini."></textarea></div>
+ </section><?php endforeach;?>
+ <div class="form-row"><label for="inspection-notes">Catatan pemeriksaan keseluruhan</label><textarea id="inspection-notes" name="notes" placeholder="Ringkasan hasil pemeriksaan" maxlength="2000"></textarea></div>
+ <p class="pn-notice pn-notice-warning">Selesaikan pengembalian hanya setelah barang diperiksa dan kartu identitas dikembalikan. Stok dan tagihan akan diperbarui oleh sistem.</p>
+ <div class="pn-actions"><button class="btn" name="action" value="complete" onclick="return confirm('Barang sudah diperiksa dan kartu identitas dikembalikan?')">Selesaikan pengembalian</button></div></form></div>
+ <script>
+ (function(){
+  document.querySelectorAll('[data-pn-return-item]').forEach(function(card){
+   const good=card.querySelector('[data-good]'), damaged=card.querySelector('[data-damaged]'), lost=card.querySelector('[data-lost]'), replacement=card.querySelector('[data-replacement]'), cost=card.querySelector('[data-cost]'), box=card.querySelector('[data-compensation]'), status=card.querySelector('[data-quantity-status]');
+   function update(){
+    const d=Number(damaged.value), l=Number(lost.value), needs=d>0||l>0;
+    const count=Number(good.value)+d+l, expected=Number(card.dataset.qty);
+    status.textContent='Jumlah dicatat: '+count+' dari '+expected+' unit'+(count===expected?' (sesuai)':' (belum sesuai)');
+    box.hidden=!needs; replacement.disabled=!needs; replacement.required=needs; replacement.min=needs?'0.01':'0';
+    cost.disabled=!(d>0); cost.required=d>0;
+    if(needs&&replacement.value!=='') cost.max=replacement.value; else cost.removeAttribute('max');
+   }
+   [good,damaged,lost,replacement].forEach(el=>el.addEventListener('input',update));
+   update();
+   card.closest('form').addEventListener('submit', function(){
+    card.querySelectorAll('textarea').forEach(el=>{ if(el.value.trim()==='') el.disabled=true; });
+   });
+  });
+ })();
+ </script>
 <p><a class="btn btn-light" href="index.php">&larr; Kembali ke Daftar Pengembalian</a></p>
 <?php endif;?></div><?php include __DIR__.'/../../includes/panel_footer.php';?>

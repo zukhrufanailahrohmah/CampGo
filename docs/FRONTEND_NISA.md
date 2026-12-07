@@ -85,3 +85,32 @@ Pengujian dilakukan pada XAMPP, database `campgo_db` (port MySQL lokal 3307). Da
 
 Dokumen ini merangkum kontribusi Frontend 2 melalui sembilan commit pekerjaan yang telah tercatat secara lokal pada 5 Desember 2026. Perbaikan anotasi PHPDoc untuk pemeriksaan editor (jika dilakukan) dan commit dokumentasi dapat ditambahkan kemudian. Status push, integrasi, dan hasil testing perlu diperbarui setelah penggabungan branch serta pengujian akhir. Fitur yang menunggu backend tidak dinyatakan selesai.
 
+## Revisi Lanjutan Frontend 2 – 8 Desember 2026
+
+### Implementasi
+- Sinkronisasi pembaruan backend Adel dan frontend Naila dari branch `develop`.
+- Penerapan migrasi 02 untuk rincian nominal ganti rugi.
+- Penambahan menu Aduan Customer dan Profil Saya pada sidebar Staff/Admin.
+- Perbaikan posisi footer agar tetap berada di bawah pada halaman dengan sedikit konten.
+- Penyempurnaan tampilan inventaris, informasi stok, penyesuaian stok, dan riwayat stok.
+- Perapian jadwal antar-jemput dan checklist serah terima.
+- Penyempurnaan form pemeriksaan pengembalian dan input nominal ganti rugi.
+- Penyempurnaan halaman peninjauan dan koreksi ganti rugi Admin.
+- Penyesuaian label log aktivitas ke bahasa Indonesia.
+- Penyesuaian responsivitas panel Staff/Admin.
+
+### Hasil Pengujian
+- Menu Aduan Customer dan Profil Saya berhasil diakses.
+- Footer dan navigasi panel tampil dengan baik.
+- Halaman inventaris dan riwayat stok berhasil ditampilkan.
+- Proses serah terima dan pengembalian berhasil dijalankan.
+- Pengujian pengembalian dua unit matras dengan kondisi satu baik dan satu rusak menghasilkan tagihan ganti rugi Rp25.000.
+- Admin berhasil mengoreksi nominal ganti rugi menjadi Rp20.000.
+- Log aktivitas dan tampilan mobile telah diperiksa.
+
+### Catatan Koordinasi
+- Staff dan Admin belum memiliki fitur edit data profil sendiri selain mengganti password. Perlu konfirmasi dengan Frontend 1 dan Backend 2.
+- Manajemen akun, hak akses, dan ketersediaan stok barang yang terlambat dikembalikan perlu dikonfirmasi bersama tim.
+- Revisi dilakukan dengan mempertahankan handler dan validasi backend yang tersedia.
+
+Pengujian dilakukan secara lokal menggunakan XAMPP dan database `campgo_db`. Hasil tersebut merupakan pengujian fitur yang diperiksa, bukan pengujian keamanan dan seluruh skenario sistem.
