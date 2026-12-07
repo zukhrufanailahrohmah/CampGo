@@ -134,8 +134,9 @@ $backLabels = [
 ];
 ?>
 <?php if (!$showCrudForm): ?>
-<div style="margin: 14px 0 18px;">
-<a class="btn" href="<?=h(url($base))?><?=h($editSeparator)?>form=add"><?=h($addLabels[$module] ?? 'Tambah Data')?></a>
+<div class="pn-toolbar">
+ <a class="btn" href="<?=h(url($base))?><?=h($editSeparator)?>form=add"><?=h($addLabels[$module] ?? 'Tambah Data')?></a>
+ <?php if ($module==='equipment'): ?><span class="muted">Untuk mengubah jumlah stok, pilih Edit pada barang terkait.</span><?php endif; ?>
 </div>
 <?php endif; ?>
 <?php if ($showCrudForm): ?>
@@ -154,16 +155,17 @@ $backLabels = [
 <div class="form-row"><label for="stock_total">Stok Total</label><input id="stock_total" type="number" name="stock_total" min="0" step="1" value="0" required></div>
 <div class="form-row"><label for="stock_unavailable">Stok Tidak Tersedia</label><input id="stock_unavailable" type="number" name="stock_unavailable" min="0" step="1" value="0" required></div>
 <?php else: $currentStock=$stockSummary[(int)$edit[$pk]]??null; ?>
-<hr>
-<div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>Informasi stok</h2><small>Per <?=h(date('d/m/Y',strtotime($stockStart)))?><?= $stockEnd!==$stockStart ? ' – '.h(date('d/m/Y',strtotime($stockEnd))) : '' ?></small></div>
-<style>.cg-stock-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 20px}.cg-stock-summary .pn-stat{min-width:0;min-height:0;padding:12px;background:#f5f6f1;overflow-wrap:anywhere}.cg-stock-summary .pn-stat strong{font-size:1.4rem}@media(max-width:700px){.cg-stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
-<div class="cg-stock-summary">
+<div class="pn-form-section">
+<div class="pn-section-top"><h2>Informasi stok</h2><small>Per <?=h(date('d/m/Y',strtotime($stockStart)))?><?= $stockEnd!==$stockStart ? ' – '.h(date('d/m/Y',strtotime($stockEnd))) : '' ?></small></div>
+<div class="pn-stock-summary">
 <?php foreach(['Stok total'=>(int)$edit['stock_total'],'Rusak / Maintenance'=>(int)$edit['stock_unavailable'],'Sedang disewa'=>$currentStock['sedang_disewa']??'—','Sisa tersedia'=>$currentStock['sisa_tersedia']??'—'] as $label=>$number): ?>
-<div class="pn-stat" style="padding:12px;background:#f5f6f1"><span><?=h($label)?></span><strong><?=h($number)?></strong></div>
+<div class="pn-stat"><span><?=h($label)?></span><strong><?=h($number)?></strong></div>
 <?php endforeach; ?>
 </div>
 <?php if($stockError!==''): ?><p role="alert"><?=h($stockError)?></p><?php endif; ?>
-<h2>Penyesuaian stok</h2>
+</div>
+<div class="pn-stock-adjust"><h2>Penyesuaian stok</h2>
+<p class="pn-hint">Opsional. Pilih jenis perubahan hanya jika stok perlu diubah. Perubahan akan tercatat di Riwayat Stok.</p>
 
 <div class="form-row"><label for="movement_type">Jenis perubahan</label><select name="movement_type" id="movement_type">
 <option value="">Tidak mengubah stok</option>
@@ -198,10 +200,11 @@ $backLabels = [
  type.addEventListener('change',sync); type.form.addEventListener('reset',()=>setTimeout(sync,0)); sync();
 })();
 </script>
+</div><!-- penyesuaian stok -->
 <?php endif; ?>
 <?php endif; ?>
 
-<button class="btn" type="submit">Simpan</button> <a class="btn btn-light" href="<?=h(url($base))?>">Batal</a></form></div>
+<div class="pn-actions"><button class="btn" type="submit">Simpan</button> <a class="btn btn-light" href="<?=h(url($base))?>">Batal</a></div></form></div>
 <?php else: ?>
 <?php if ($module === 'equipment'): ?>
 <div class="card">
@@ -230,13 +233,13 @@ $backLabels = [
  <td><?= (int)$r['stock_unavailable'] ?></td>
  <td><?= $stock === null ? '—' : (int)$stock['sedang_disewa'] ?></td>
  <td><?= $stock === null ? '—' : (int)$stock['sisa_tersedia'] ?></td>
- <td><a class="btn btn-light" href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></td>
+ <td><div class="pn-actions"><a class="btn btn-light" href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></div></td>
 </tr><?php endforeach;?>
 <?php if(!$rows):?><tr><td colspan="7">Belum ada data.</td></tr><?php endif;?>
 </tbody></table></div>
 <?php else: ?>
 <div class="table-scroll"><table class="tbl"><tr><th>ID</th><th>Nama / judul</th><th>Keterangan</th><th>Aksi</th></tr>
-<?php foreach($rows as $r):?><tr><td><?= (int)$r[$pk] ?></td><td><?=h($r['equipment_name']??$r['category_name']??$r['package_name']??$r['label']??$r['title']??'')?></td><td><?=h($r['item_status']??$r['package_status']??$r['article_status']??$r['contact_type']??$r['description']??'')?></td><td><a class="btn btn-light" href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></td></tr><?php endforeach;?>
+<?php foreach($rows as $r):?><tr><td><?= (int)$r[$pk] ?></td><td><?=h($r['equipment_name']??$r['category_name']??$r['package_name']??$r['label']??$r['title']??'')?></td><td><?=h($r['item_status']??$r['package_status']??$r['article_status']??$r['contact_type']??$r['description']??'')?></td><td><div class="pn-actions"><a class="btn btn-light" href="<?=h(url($base))?><?=h($editSeparator)?>edit=<?=(int)$r[$pk]?>">Edit</a> <form method="post" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$r[$pk]?>"><button type="submit">Hapus</button></form></div></td></tr><?php endforeach;?>
 <?php if(!$rows):?><tr><td colspan="4">Belum ada data.</td></tr><?php endif;?></table></div>
 <?php endif; ?>
 <?php endif; // Tutup tampilan daftar; form tambah/edit berdiri sendiri. ?>

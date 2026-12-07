@@ -23,8 +23,9 @@ $panelTitle='Riwayat Stok';$activeMenu='inventaris';$extraCss=['app-pages.css'];
 include __DIR__.'/../includes/panel_header.php';?>
 <div class="page-wrap"><h1>Riwayat Stok</h1><p class="pn-lead"><?= $q!=='' ? 'Pencarian: '.h($q) : 'Seluruh barang' ?> · <?= $total ?> catatan</p><?=flash_render()?>
 <?php $inventoryActive='stock'; include __DIR__.'/../includes/inventory_navigation.php'; ?>
+<p class="pn-notice">Riwayat ini bersifat baca saja. Untuk menambah, mengurangi, atau mengoreksi stok, buka menu <a href="<?=h(url($equipmentPath))?>"><strong>Barang</strong></a> lalu pilih Edit.</p>
 <div class="card"><form class="pn-filter-form" method="get" action="<?=h(url($back))?>">
 <div class="form-row"><label for="q">Cari barang</label><input type="search" name="q" id="q" value="<?=h($q)?>" placeholder="Cari nama barang..."></div>
-<button class="btn" type="submit">Cari</button> <a class="btn btn-light" href="<?=h(url($back))?>">Reset</a></form></div>
-<div class="card"><?php include __DIR__.'/../includes/stock_history_view.php'; ?><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px" aria-label="Navigasi halaman riwayat"><?php if($page>1): ?><a class="btn btn-light" href="<?=h($historyPageUrl($page-1))?>">← Sebelumnya</a><?php endif; ?><span>Halaman <?=$page?> dari <?=$pages?></span><?php if($page<$pages): ?><a class="btn btn-light" href="<?=h($historyPageUrl($page+1))?>">Berikutnya →</a><?php endif; ?></div></div></div>
+<div class="pn-actions"><button class="btn" type="submit">Cari</button> <a class="btn btn-light" href="<?=h(url($back))?>">Reset</a></div></form></div>
+<div class="card"><?php include __DIR__.'/../includes/stock_history_view.php'; ?><div class="pn-pagination" aria-label="Navigasi halaman riwayat"><?php if($page>1): ?><a class="btn btn-light" href="<?=h($historyPageUrl($page-1))?>">← Sebelumnya</a><?php endif; ?><span>Halaman <?=$page?> dari <?=$pages?></span><?php if($page<$pages): ?><a class="btn btn-light" href="<?=h($historyPageUrl($page+1))?>">Berikutnya →</a><?php endif; ?></div></div></div>
 <?php include __DIR__.'/../includes/panel_footer.php'; ?>
