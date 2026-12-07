@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/booking_service.php';
+require_once __DIR__ . '/../../includes/return_review_service.php';
 
 requireRole('staff');
 
@@ -10,6 +11,20 @@ if (!$d) {
     die('Booking tidak ditemukan.');
 }
 $b = $d['booking'];
+$isAdmin = ($_SESSION['role'] ?? '') === 'admin';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireRole('admin');
+    $back = 'staff/transactions/detail.php?code=' . urlencode($b['booking_code']);
+    campgoPost($back);
+    campgoBack($back, function() use ($conn, $b) {
+        if (($_POST['action'] ?? '') !== 'correct_damage' || !is_array($_POST['damage_cost'] ?? null)) campgoFail('Aksi koreksi tidak valid.');
+        return campgoCorrectDamage($conn, (int)$b['booking_id'], $_POST['damage_cost'], $_POST['reason'] ?? '');
+    });
+}
+$returnReview = campgoReturnReviewData($conn, (int)$b['booking_id']);
+$canCorrect = $isAdmin && campgoReviewPaymentEditable($d['payments']);
+$editableItems = $returnReview ? array_filter($returnReview['items'], static fn($i) => (int)$i['quantity_damaged'] > 0 && campgoReviewHasBreakdown($i)) : [];
+
 
 $panelTitle = 'Detail ' . $b['booking_code'];
 $activeMenu = 'transaksi';
@@ -68,11 +83,33 @@ include __DIR__ . '/../../includes/panel_header.php';
         </table>
     </div>
 
+    <?php if ($returnReview): ?>
+    <section class="card"><h2><?= $isAdmin ? 'Peninjauan Denda dan Ganti Rugi' : 'Hasil Pemeriksaan Pengembalian' ?></h2>
+      <p>Catatan pemeriksaan Staff: <?= h($returnReview['inspection_notes'] ?: '-') ?></p>
+      <div class="table-scroll"><table class="tbl"><thead><tr><th>Barang</th><th>Baik</th><th>Rusak</th><th>Hilang</th><th>Nilai penggantian/unit</th><th>Ganti rugi kerusakan</th><th>Ganti rugi kehilangan</th><th>Total</th></tr></thead><tbody>
+      <?php foreach ($returnReview['items'] as $i): $known=campgoReviewHasBreakdown($i); ?>
+      <tr><td><?= h($i['equipment_name']) ?><br><small><?= h($i['damage_description'] ?? '') ?></small></td><td><?= (int)$i['quantity_good'] ?></td><td><?= (int)$i['quantity_damaged'] ?></td><td><?= (int)$i['quantity_lost'] ?></td>
+      <td><?= $known ? rupiah($i['replacement_unit_value']) : 'Tidak tercatat' ?></td><td><?= $known ? rupiah((int)$i['quantity_damaged']*(float)$i['damage_unit_cost']) : 'Tidak tercatat' ?></td><td><?= $known ? rupiah((int)$i['quantity_lost']*(float)$i['replacement_unit_value']) : 'Tidak tercatat' ?></td><td><?= rupiah($i['replacement_cost']) ?></td></tr>
+      <?php endforeach; ?></tbody></table></div>
+      <p>Denda keterlambatan (<?= (int)$returnReview['late_days'] ?> hari): <?= rupiah($returnReview['late_fee']) ?></p>
+      <p>Total ganti rugi: <?= rupiah($returnReview['compensation']) ?></p>
+      <p><strong>Total denda dan ganti rugi: <?= rupiah((float)$returnReview['late_fee']+$returnReview['compensation']) ?></strong></p>
+      <?php if ($isAdmin && $canCorrect && $editableItems): ?>
+      <form method="post" action="?code=<?= h(urlencode($b['booking_code'])) ?>">
+        <?= csrf_field() ?><input type="hidden" name="action" value="correct_damage">
+        <h3>Koreksi nominal kerusakan</h3><p class="muted">Nilai kehilangan dan stok tidak berubah. Koreksi hanya sebelum bukti pembayaran dikirim.</p>
+        <?php foreach ($editableItems as $i): ?><div class="form-row"><label><?= h($i['equipment_name']) ?> — ganti rugi rusak per unit (maks. <?= rupiah($i['replacement_unit_value']) ?>)</label><input type="number" name="damage_cost[<?= (int)$i['return_detail_id'] ?>]" min="0" max="<?= h($i['replacement_unit_value']) ?>" step="0.01" required value="<?= h($i['damage_unit_cost']) ?>"></div><?php endforeach; ?>
+        <div class="form-row"><label>Alasan koreksi (wajib)</label><textarea name="reason" maxlength="1000" required></textarea></div>
+        <button class="btn" type="submit">Simpan koreksi ganti rugi</button>
+      </form>
+      <?php elseif ($isAdmin): ?><p class="muted">Koreksi tidak tersedia: rincian historis tidak lengkap, tidak ada kerusakan yang dapat dikoreksi, atau tagihan tidak lagi dapat diubah.</p><?php endif; ?>
+    </section>
+    <?php endif; ?>
     <h2>Verifikasi pembayaran</h2>
     <?php if (!$d['payments']): ?><div class="card pn-empty">Belum ada data pembayaran.</div><?php endif; ?>
     <?php foreach ($d['payments'] as $p): ?>
         <div class="card">
-            <dl class="pn-facts"><div><dt>Jenis pembayaran</dt><dd><?= h(['full_payment'=>'Pembayaran sewa','extension'=>'Perpanjangan','fine'=>'Denda'][$p['payment_type']] ?? $p['payment_type']) ?></dd></div><div><dt>Metode / kanal</dt><dd><?= h(label_status('method',$p['payment_method'])) ?> / <?= h(labelKanal($p['payment_channel'] ?? null)) ?></dd></div><div><dt>Nominal</dt><dd><?= rupiah($p['amount']) ?></dd></div><div><dt>Status bayar</dt><dd><?= badge('payment',$p['payment_status']) ?></dd></div></dl>
+            <dl class="pn-facts"><div><dt>Jenis pembayaran</dt><dd><?= h(['full_payment'=>'Pembayaran sewa','extension'=>'Perpanjangan','fine'=>'Denda','penalty'=>'Denda dan ganti rugi'][$p['payment_type']] ?? $p['payment_type']) ?></dd></div><div><dt>Metode / kanal</dt><dd><?= h(label_status('method',$p['payment_method'])) ?> / <?= h(labelKanal($p['payment_channel'] ?? null)) ?></dd></div><div><dt>Nominal</dt><dd><?= rupiah($p['amount']) ?></dd></div><div><dt>Status bayar</dt><dd><?= badge('payment',$p['payment_status']) ?></dd></div></dl>
             <?php if ($p['proof_image']): ?>
                 <p><a href="bukti.php?payment_id=<?= (int)$p['payment_id']; ?>" target="_blank" rel="noopener">Lihat bukti transfer</a></p>
             <?php endif; ?>

@@ -1,10 +1,10 @@
 -- ============================================================
--- CAMPGO - DATABASE AWAL
+-- CAMPGO - DATABASE (21 tabel)
 -- Database : campgo_db
 -- Teknologi: MySQL / MariaDB (XAMPP), PHP Native, MySQLi
 --
 -- Acuan: Master Project Document CampGo, Bab II, Bab III, Bab IV.
--- STATUS: DRAF AWAL UNTUK DITINJAU DAN DISEPAKATI KELOMPOK.
+-- Struktur mencakup migrasi 01: kanal pembayaran dan aduan.
 --
 -- Catatan:
 -- 1. Jalankan file ini pada phpMyAdmin (tab Import) atau MySQL.
@@ -26,6 +26,8 @@ USE campgo_db;
 -- Untuk instalasi pertama, pastikan database campgo_db masih kosong.
 -- Jika sudah ada tabel dengan nama sama, tinjau/backup dahulu; IF NOT EXISTS
 -- tidak akan mengubah struktur tabel lama.
+-- Untuk database lama sebelum migrasi 01, gunakan file
+-- migrasi_01_pembayaran_dan_aduan.sql, bukan import ulang file ini.
 
 -- 1. USERS: akun Customer, Staff, dan Admin
 CREATE TABLE IF NOT EXISTS users (
@@ -271,6 +273,7 @@ CREATE TABLE IF NOT EXISTS payments (
     booking_id BIGINT UNSIGNED NOT NULL,
     extension_id BIGINT UNSIGNED NULL,
     payment_method ENUM('transfer', 'cash') NOT NULL,
+    payment_channel ENUM('bank_bca','bank_bri','qris','cash') NULL,
     payment_type ENUM(
       'full_payment', 
       'extension',
@@ -485,6 +488,8 @@ CREATE TABLE IF NOT EXISTS return_details (
     condition_notes TEXT NULL,
     damage_description TEXT NULL,
     replacement_cost DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    replacement_unit_value DECIMAL(12,2) NULL,
+    damage_unit_cost DECIMAL(12,2) NULL,
     CONSTRAINT fk_return_details_return
       FOREIGN KEY (return_id) REFERENCES returns(return_id)
       ON UPDATE CASCADE ON DELETE CASCADE,
@@ -541,6 +546,27 @@ CREATE TABLE IF NOT EXISTS contacts (
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     display_order INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 16. COMPLAINTS: aduan pelanggan dan tanggapan petugas
+CREATE TABLE IF NOT EXISTS complaints (
+    complaint_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    booking_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    subject VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    complaint_status ENUM('open','in_progress','resolved') NOT NULL DEFAULT 'open',
+    staff_response TEXT NULL,
+    handled_by BIGINT UNSIGNED NULL,
+    handled_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_complaints_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_complaints_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_complaints_handler FOREIGN KEY (handled_by) REFERENCES users(user_id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    INDEX idx_complaints_status (complaint_status)
 ) ENGINE=InnoDB;
 
 -- ============================================================
