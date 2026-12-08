@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 
-requireRole('customer');
-require_post_csrf('customer/profile.php');
+// Dipakai customer, staff, dan admin. Kembali ke profil sesuai role.
+requireLogin();
+$kembali = $_SESSION['role'] === 'customer' ? 'customer/profile.php' : 'staff/profile.php';
+require_post_csrf($kembali);
 
 $lama = $_POST['password_lama'] ?? '';
 $baru = $_POST['password_baru'] ?? '';
@@ -22,4 +24,4 @@ if (!password_verify($lama, $user['password_hash'])) {
     flash('success', 'Password berhasil diganti.');
 }
 
-redirect('customer/profile.php');
+redirect($kembali);

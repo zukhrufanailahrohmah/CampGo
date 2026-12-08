@@ -56,7 +56,9 @@ function requireLogin()
 
     if (!$u || $u['account_status'] !== 'active') {
         unset($_SESSION['user_id'], $_SESSION['full_name'], $_SESSION['email'], $_SESSION['role']);
-        flash('error', 'Akun kamu tidak aktif atau tidak ditemukan.');
+        flash('error', ($u['account_status'] ?? '') === 'blocked'
+            ? 'Akun kamu diblokir. Hubungi admin CampGo.'
+            : 'Akun kamu tidak aktif atau tidak ditemukan.');
         redirect('customer/login.php');
     }
 

@@ -94,3 +94,68 @@ function campgoInventoryAvailability(mysqli $conn, array $equipmentRows, string 
     }
     return $summary;
 }
+
+/** Hitung stok fisik baru. Jumlah positif untuk perubahan relatif;
+ * koreksi memakai target absolut. Pengurangan hanya dari unit yang tidak rusak. */
+function campgoStockTargets(int $total, int $unavailable, array $input): array {
+    $type = campgoEnum($input['movement_type'] ?? 'adjustment', [
+        'stock_added','stock_removed','marked_unavailable','restored_available','adjustment'
+    ]);
+    $nextTotal = $total;
+    $nextUnavailable = $unavailable;
+    if ($type === 'adjustment') {
+        $nextTotal = campgoQty($input['stock_total'] ?? null, true);
+        $nextUnavailable = campgoQty($input['stock_unavailable'] ?? null, true);
+    } else {
+        $qty = campgoQty($input['quantity'] ?? null);
+        switch ($type) {
+            case 'stock_added': $nextTotal += $qty; break;
+            case 'stock_removed': $nextTotal -= $qty; break;
+            case 'marked_unavailable': $nextUnavailable += $qty; break;
+            case 'restored_available': $nextUnavailable -= $qty; break;
+        }
+    }
+    $nextTotal = campgoQty($nextTotal, true);
+    $nextUnavailable = campgoQty($nextUnavailable, true);
+    if ($nextUnavailable > $nextTotal) campgoFail('Stok rusak/maintenance tidak boleh melebihi stok total.');
+    if ($nextTotal === $total && $nextUnavailable === $unavailable) campgoFail('Stok tidak berubah.');
+    return [$type, $nextTotal, $nextUnavailable];
+}
+
+/** Panggil di dalam campgoTransact(); digunakan oleh form stok dan edit barang. */
+function campgoApplyStockAdjustment(mysqli $conn, int $id, array $input): void {
+    $notes = campgoText($input['notes'] ?? '', 1000, true);
+    $old = dbFetchOne($conn,'SELECT * FROM equipment WHERE equipment_id=? FOR UPDATE','i',[$id]);
+    if (!$old) campgoFail('Barang tidak ditemukan.');
+    $ot = (int)$old['stock_total']; $ou = (int)$old['stock_unavailable'];
+    [$type,$total,$unavailable] = campgoStockTargets($ot,$ou,$input);
+    // Form lama mengirim nilai absolut tanpa jenis; tetap kompatibel.
+    if (!array_key_exists('movement_type',$input)) {
+        if ($total !== $ot && $unavailable === $ou) $type = $total > $ot ? 'stock_added' : 'stock_removed';
+        elseif ($total === $ot) $type = $unavailable > $ou ? 'marked_unavailable' : 'restored_available';
+    }
+    // Cegah pengurangan kapasitas di bawah puncak booking aktif pada hari mana pun.
+    if ($total-$unavailable < $ot-$ou) {
+        $reserved = dbFetchAll($conn,"SELECT b.start_date,b.end_date,SUM(bd.quantity) qty FROM booking_details bd JOIN bookings b ON b.booking_id=bd.booking_id WHERE bd.equipment_id=? AND b.booking_status IN ('pending_payment','waiting_verification','confirmed','ongoing') AND b.end_date>=? GROUP BY b.booking_id,b.start_date,b.end_date",'is',[$id,date('Y-m-d')]);
+        $points=[];
+        foreach ($reserved as $r) {
+            $a=max($r['start_date'],date('Y-m-d'));
+            $points[$a]=($points[$a]??0)+(int)$r['qty'];
+            $after=date('Y-m-d',strtotime($r['end_date'].' +1 day'));
+            $points[$after]=($points[$after]??0)-(int)$r['qty'];
+        }
+        ksort($points); $running=0; $peak=0;
+        foreach ($points as $delta) { $running+=$delta; $peak=max($peak,$running); }
+        if ($total-$unavailable<$peak) campgoFail('Stok efektif lebih kecil dari jumlah unit yang telah dipesan pada tanggal mendatang.');
+    }
+    dbExecute($conn,'UPDATE equipment SET stock_total=?,stock_unavailable=? WHERE equipment_id=?','iii',[$total,$unavailable,$id]);
+    dbInsert($conn,'INSERT INTO stock_movements (equipment_id,movement_type,stock_total_before,stock_total_after,stock_unavailable_before,stock_unavailable_after,movement_notes,changed_by) VALUES (?,?,?,?,?,?,?,?)','isiiiisi',[$id,$type,$ot,$total,$ou,$unavailable,$notes,currentUserId()]);
+    campgoLog($conn,'adjust_stock','equipment',$id,$type.': '.$notes);
+}
+
+/** Histori dapat difilter per barang untuk ditampilkan di bawah form edit. */
+function campgoStockHistory(mysqli $conn, ?int $id=null): array {
+    $sql='SELECT m.*,e.equipment_name,u.full_name FROM stock_movements m JOIN equipment e ON e.equipment_id=m.equipment_id LEFT JOIN users u ON u.user_id=m.changed_by';
+    $end=' ORDER BY m.created_at DESC,m.movement_id DESC LIMIT 100';
+    return $id === null ? dbFetchAll($conn,$sql.$end) : dbFetchAll($conn,$sql.' WHERE m.equipment_id=?'.$end,'i',[$id]);
+}

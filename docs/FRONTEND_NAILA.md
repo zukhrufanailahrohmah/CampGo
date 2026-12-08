@@ -27,6 +27,10 @@ Import keduanya lewat phpMyAdmin (database `campgo_db` > Import). Database tiap 
 | Riwayat sewa | `customer/history/index.php` | `riwayatBooking()` | customer |
 | Detail booking | `customer/history/detail.php?code=...` | `detailBooking()` | customer |
 | Digital Rental Pass | `customer/pass.php` | `ambilPass()` | tamu (kode + kontak) atau customer |
+| Pembayaran tambahan | `customer/booking/bayar_tambahan.php?code=...` | `payments` (denda, perpanjangan) | customer |
+| Aduan customer | `customer/aduan/index.php` | `daftarAduan()`, kirim ke `proses_aduan.php` | customer |
+| Aduan (staf/admin) | `staff/complaints/index.php` | `daftarAduan()`, kirim ke `proses_tanggapan.php` | staff, admin |
+| Profil staff/admin | `staff/profile.php` | `users`, `activity_logs`, ringkasan tugas | staff, admin |
 
 ## File
 | File | Isi |
@@ -37,13 +41,18 @@ Import keduanya lewat phpMyAdmin (database `campgo_db` > Import). Database tiap 
 | `assets/css/beranda.css` | bagian tambahan homepage (`hm-*`): tentang, kategori, ajakan kontak |
 | `assets/css/auth.css` | login dan register (`au-*`) |
 | `assets/css/akun.css` | dashboard akun dan profil (`ak-*`) |
-| `assets/css/riwayat.css` | riwayat, detail booking, Rental Pass (`rw-*`) |
+| `assets/css/riwayat.css` | riwayat, detail booking, pembayaran, pengajuan, Rental Pass (`rw-*`) |
+| `assets/css/aduan.css` | aduan customer dan staf (`ad-*`) |
+| `assets/css/profil.css` | profil staff/admin (`pf-*`) |
 | `includes/katalog_functions.php` | `ktFotoUrl()`, `ktSisaStok()`, `ktKondisi()`, `ktRingkas()`, `ktFotoHtml()`, kartu barang/paket |
 | `includes/artikel_functions.php` | `atTanggal()`, `atRenderIsi()`, kartu artikel |
 | `includes/kontak_functions.php` | `kontakAktif()`, `kontakLink()`, `kontakWhatsApp()` (membaca tabel `contacts`) |
-| `includes/riwayat_functions.php` | `rwPengajuan()` (label status pembatalan/perpanjangan) |
+| `includes/tampilan_functions.php` | `tglIndo()`, `jamIndo()`, `tglJamIndo()`: satu format tanggal dan jam untuk halaman customer |
+| `includes/profil_functions.php` | data tugas hari ini dan label aktivitas untuk `staff/profile.php` |
+| `includes/riwayat_functions.php` | `rwPengajuan()` (label status pembatalan/perpanjangan), `rwKartuBantuan()` (tautan WhatsApp toko untuk booking antar), `rwInstruksiKanal()` (rekening dan QRIS dari `config/payment.php`), `rwBadgePengajuan()`, `rwSkripSalin()` |
 | `includes/auth_side.php` | panel kiri login/register |
 | `includes/footer.php` | footer; kolom "Hubungi Kami" membaca tabel `contacts` |
+| `includes/navbar.php` | navbar; setelah login tampil menu akun (Akun Saya, Riwayat Sewa, Profil, Rental Pass, Keluar; Staff/Admin: Dashboard) |
 
 Class CSS tiap file memakai awalan sendiri (`kt-`, `at-`, `hm-`, `au-`, `ak-`, `rw-`) supaya tidak bentrok dengan `app-pages.css` (Backend 2) dan `panel.css` (Frontend 2).
 
@@ -77,7 +86,11 @@ Satu baris per poin dengan pola `Label: nilai` (contoh `Bahan: foam`). Baris tan
 2. **Foto**: dibaca dari `image_path` (`uploads/...`). Bila kosong, tampil kotak hijau "Foto belum tersedia".
 3. **Kontak**: footer dan tombol WhatsApp di homepage membaca tabel `contacts` (aktif saja). Bila kosong, footer memakai teks cadangan dan tombol WhatsApp disembunyikan.
 4. **Penulis artikel** ditampilkan sebagai "Tim CampGo", nama akun staf tidak ditampilkan.
-5. **Rekomendasi homepage**: barang yang paling sering dipesan; bila belum ada booking, urut abjad.
+5. **Cetak Rental Pass**: tombol "Cetak Pass" memakai `window.print()`; CSS `@media print` menyembunyikan navbar, footer, dan tombol sehingga hanya kartu pass yang tercetak (bisa disimpan sebagai PDF lewat jendela cetak browser).
+6. **Bantuan pengantaran**: pada booking `doorstep_delivery` yang sudah terkonfirmasi, halaman detail booking dan Rental Pass menampilkan tombol WhatsApp toko (dari `contacts`) dengan pesan berisi kode booking. Ini pengganti ringan sebelum ada fitur chat.
+7. **Instruksi pembayaran**: pembayaran awal dan tambahan memakai komponen yang sama (`rwInstruksiKanal()`), data rekening dan QRIS hanya dari `config/payment.php`. Gambar QRIS demo: `assets/images/qris-demo.png` (tidak dapat dipindai).
+8. **Format tanggal dan jam**: halaman customer memakai `tglIndo()` / `tglJamIndo()` (contoh `5 Desember 2026, 14.30 WIB`); daftar memakai bentuk singkat (`5 Des 2026`). Istilah di halaman customer: Pembatalan, Perpanjangan, Ubah jadwal.
+9. **Rekomendasi homepage**: barang yang paling sering dipesan; bila belum ada booking, urut abjad.
 
 ## Daftar uji manual (Frontend 1)
 Isi saat pengujian. Centang yang sudah lolos.
@@ -95,6 +108,6 @@ Isi saat pengujian. Centang yang sudah lolos.
 ## Yang belum dikerjakan / perlu keputusan kelompok
 - Nomor WhatsApp, akun media sosial, alamat toko, logo dan identitas visual final (Master Doc 9.2). Data kontak diisi lewat CRUD Kontak.
 - Foto barang dan artikel belum ada di data contoh; diunggah lewat CRUD inventaris/artikel.
-- Tombol pengajuan pembatalan, perpanjangan, dan reschedule di `customer/history/detail.php` (Frontend 2 dan Backend 1). Halaman itu sudah ditulis ulang, jadi `git pull` dulu sebelum mengedit.
+- Formulir pembatalan, perpanjangan, dan ubah jadwal di `customer/history/detail.php` dibuat Backend 1 (Adel); tampilannya sudah diseragamkan di sini. Logika dan nama field tidak diubah.
 - Master Doc 6.1 menyebut Bootstrap, sedangkan website memakai CSS buatan sendiri. Perlu disepakati: dokumen dikoreksi atau tetap.
 - Gambar latar hero dan panel login memakai URL eksternal (Unsplash). Untuk deployment sebaiknya diunduh ke `assets/images/`.

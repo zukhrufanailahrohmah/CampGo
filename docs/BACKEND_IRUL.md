@@ -71,3 +71,24 @@ Semua handler: POST, field `csrf_token` (pakai `<?= csrf_field(); ?>`), hasilnya
 - Nomor rekening, WhatsApp, alamat toko, besaran biaya antar, denda keterlambatan, kebijakan refund.
 - Pengajuan cancel/extension/reschedule (Adel), tampilan final (Naila/Nisa), deployment.
 - Upload bukti di hosting: pastikan folder `uploads/payments/` dapat ditulis. `.htaccess`-nya memblokir akses langsung; bukti hanya bisa dilihat Staff lewat `staff/transactions/bukti.php`.
+
+## Tambahan final (temuan 1, 4, 5, 8, 12, 14)
+Wajib: jalankan `database/migrasi_01_pembayaran_dan_aduan.sql` (Adel menggabungkannya ke `campgo_db.sql`).
+
+| Untuk | Kontrak |
+|---|---|
+| Nisa: form reservasi | kirim `payment_channel` = `bank_bca` / `bank_bri` / `qris` / `cash`; `payment_method` mengikuti otomatis. Daftar kanal: `PAYMENT_CHANNELS` di `config/payment.php` |
+| Naila: detail booking | rekening dari `PAYMENT_CHANNELS`, kanal terpilih di `payments.payment_channel`; tautkan `customer/booking/bayar_tambahan.php?code=` bila ada pembayaran `penalty`/`extension`; buat `assets/images/qris-demo.png` |
+| Naila: profil staff/admin | `staff/profile.php`, form ke `url('customer/proses_ganti_password.php')`: `password_lama`, `password_baru`, `password_ulang`, `csrf_field()` |
+| Naila: aduan customer | `customer/aduan/index.php`, POST ke `proses_aduan.php`: `booking_code`, `subject`, `message`; data: `daftarAduan($conn, currentUserId())` |
+| Naila: aduan staff | `staff/complaints/index.php`, POST ke `proses_tanggapan.php`: `complaint_id`, `status` (`open`/`in_progress`/`resolved`), `tanggapan`; data: `daftarAduan($conn)` |
+| Adel: denda | `buatPembayaranDenda($conn, $bookingId, $jumlah, $metode)` di `includes/payment_service.php` |
+
+Temuan 4: `dashboardPath()` dan `requireRole('admin')` sudah mengarahkan admin ke `admin/index.php`; kode login tidak diubah untuk ini.
+
+## Hasil uji (Irul)
+Tanggal: ...  Browser: ...
+- [ ] Blokir akun: login ditolak
+- [ ] Aktifkan akun: bisa login lagi
+- [ ] Reservasi transfer dan unggah bukti
+- [ ] Verifikasi staff: booking terkonfirmasi

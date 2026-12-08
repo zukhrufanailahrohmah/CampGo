@@ -41,19 +41,36 @@
     margin: 0 0 18px;
 }
 
+/* Paragraf pembuka sedikit lebih besar */
+.at-isi > p:first-child {
+    font-size: 19px;
+    line-height: 1.75;
+    color: var(--cg-hijau);
+}
+
 .at-isi h2 {
-    margin: 32px 0 10px;
+    margin: 36px 0 12px;
+    padding-left: 12px;
+    border-left: 4px solid var(--cg-emas);
     font-size: 22px;
+    line-height: 1.3;
     color: var(--cg-hijau-sedang);
 }
 
 .at-isi ul {
-    margin: 0 0 18px;
-    padding-left: 22px;
+    margin: 0 0 20px;
+    padding: 14px 18px 14px 36px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
 }
 
 .at-isi li {
     margin-bottom: 6px;
+}
+
+.at-isi li::marker {
+    color: var(--cg-emas);
 }
 
 .at-baca .kt-aksi {
@@ -69,6 +86,12 @@
 .at-lain h2 {
     margin-top: 28px;
     margin-bottom: 18px;
+    text-align: center;
+}
+
+.at-lain .kt-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 320px));
+    justify-content: center;
 }
 
 @media (max-width: 768px) {

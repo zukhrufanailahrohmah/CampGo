@@ -49,7 +49,12 @@ function ktFotoHtml(?string $path, string $alt): string
     if ($src) {
         return '<div class="kt-foto"><img src="' . h($src) . '" alt="' . h($alt) . '" loading="lazy"></div>';
     }
-    return '<div class="kt-foto kt-foto-kosong"><span>Foto belum tersedia</span></div>';
+    $huruf = function_exists('mb_substr')
+        ? mb_strtoupper(mb_substr(trim($alt), 0, 1, 'UTF-8'), 'UTF-8')
+        : strtoupper(substr(trim($alt), 0, 1));
+    return '<div class="kt-foto kt-foto-kosong" role="img" aria-label="' . h($alt) . ' (foto belum tersedia)">'
+        . '<span class="kt-foto-huruf">' . h($huruf !== '' ? $huruf : 'C') . '</span>'
+        . '<span class="kt-foto-merek">Camp<b>Go.</b></span></div>';
 }
 
 // ---------------------------------

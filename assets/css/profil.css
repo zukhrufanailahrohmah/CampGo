@@ -1,0 +1,257 @@
+/* =================================
+   CAMPGO - STYLE PROFIL STAFF/ADMIN (Frontend 1 / Naila)
+   Dipakai di dalam layout panel (Nisa) lewat $extraCss = ['profil.css'].
+   Class diawali "pf-" supaya tidak bentrok dengan panel.css dan dashboard.css.
+================================= */
+
+.pf-wrap {
+    --pf-hijau-tua: #173d2b;
+    --pf-hijau: #244b35;
+    --pf-hijau-sedang: #28563b;
+    --pf-emas: #d69b45;
+    --pf-emas-gelap: #bd8130;
+    --pf-garis: #e9e9df;
+    --pf-redup: #666666;
+    max-width: 1100px;
+}
+
+.pn-content .flash {
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.pn-content .flash-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.pn-content .flash-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.pf-atas {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pf-avatar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--pf-hijau-tua);
+    color: #e5ae59;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.pf-atas h2 {
+    margin: 0;
+    font-size: 24px;
+    color: var(--pf-hijau);
+}
+
+.pf-atas p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--pf-redup);
+}
+
+.pf-dua {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.pf-kolom {
+    display: grid;
+    gap: 24px;
+}
+
+.pf-panel {
+    padding: 22px 24px;
+    background: #ffffff;
+    border: 1px solid var(--pf-garis);
+    border-radius: 12px;
+}
+
+.pf-panel h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: var(--pf-hijau);
+}
+
+.pf-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--pf-redup);
+}
+
+.pf-kosong {
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--pf-redup);
+}
+
+.pf-wrap a {
+    color: var(--pf-hijau-sedang);
+}
+
+.pf-wrap a:hover {
+    color: var(--pf-emas-gelap);
+}
+
+.pf-fakta {
+    margin: 12px 0 8px;
+}
+
+.pf-fakta div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--pf-garis);
+    font-size: 14px;
+}
+
+.pf-fakta dt {
+    color: var(--pf-redup);
+}
+
+.pf-fakta dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.pf-field {
+    margin: 0 0 14px;
+}
+
+.pf-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pf-hijau-sedang);
+}
+
+.pf-field input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #d9d9cc;
+    border-radius: 6px;
+    background: #ffffff;
+    font: inherit;
+}
+
+.pf-field input:focus {
+    outline: none;
+    border-color: var(--pf-emas);
+    box-shadow: 0 0 0 3px rgba(214, 155, 69, 0.25);
+}
+
+.pf-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--pf-redup);
+}
+
+.pf-btn {
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--pf-emas);
+    color: #ffffff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.pf-btn:hover {
+    background: var(--pf-emas-gelap);
+}
+
+.pf-daftar {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pf-daftar li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--pf-garis);
+    font-size: 14px;
+}
+
+.pf-daftar li:last-child {
+    border-bottom: 0;
+}
+
+.pf-daftar strong {
+    color: var(--pf-hijau);
+}
+
+.pf-daftar .pf-aktif {
+    color: var(--pf-emas-gelap);
+}
+
+.pf-log {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pf-log li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--pf-garis);
+}
+
+.pf-log li:last-child {
+    border-bottom: 0;
+}
+
+.pf-log-aksi {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pf-hijau);
+}
+
+.pf-log-ket {
+    font-size: 13px;
+    color: var(--pf-redup);
+}
+
+.pf-log small {
+    font-size: 12px;
+    color: var(--pf-redup);
+}
+
+@media (max-width: 960px) {
+    .pf-dua {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .pf-panel {
+        padding: 18px;
+    }
+}

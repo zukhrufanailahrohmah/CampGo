@@ -292,6 +292,272 @@
     margin: 0 auto;
 }
 
+
+/* ---------- Kartu detail booking (pembayaran, pengajuan, aduan) ---------- */
+.rw-kartu {
+    margin: 0 0 16px;
+    padding: 20px 22px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.rw-kartu-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+}
+
+.rw-kartu h3 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--cg-hijau-sedang);
+}
+
+.rw-kartu p {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+.rw-kartu p:last-child {
+    margin-bottom: 0;
+}
+
+.rw-kv {
+    margin: 0 0 12px;
+}
+
+.rw-kv div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--cg-garis);
+    font-size: 14px;
+}
+
+.rw-kv div:last-child {
+    border-bottom: 0;
+}
+
+.rw-kv dt {
+    color: var(--cg-teks-redup);
+}
+
+.rw-kv dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.rw-catatan {
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1px solid var(--cg-garis);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+.rw-catatan-bahaya {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.rw-catatan-ok {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+/* Status pengajuan: garis warna di sisi kiri */
+.rw-pengajuan {
+    border-left: 4px solid var(--cg-garis);
+}
+
+.rw-pengajuan.rw-st-pending {
+    border-left-color: #f59e0b;
+}
+
+.rw-pengajuan.rw-st-approved,
+.rw-pengajuan.rw-st-completed {
+    border-left-color: #16a34a;
+}
+
+.rw-pengajuan.rw-st-rejected {
+    border-left-color: #dc2626;
+}
+
+/* Instruksi pembayaran */
+.rw-kanal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.rw-kanal-satu {
+    grid-template-columns: minmax(0, 320px);
+}
+
+.rw-kanal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid var(--cg-garis);
+    border-radius: 10px;
+}
+
+.rw-kanal strong {
+    color: var(--cg-hijau-sedang);
+}
+
+.rw-rek {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--cg-hijau);
+}
+
+.rw-kanal small {
+    font-size: 12px;
+    color: var(--cg-teks-redup);
+}
+
+.rw-salin {
+    margin-top: 4px;
+    padding: 5px 12px;
+    border: 1px solid var(--cg-hijau-sedang);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cg-hijau-sedang);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rw-salin:hover {
+    background: var(--cg-hijau-sedang);
+    color: #ffffff;
+}
+
+.rw-qris {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    border-radius: 8px;
+}
+
+.rw-rincian-kecil {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--cg-teks-redup);
+}
+
+/* Aksi pengajuan dan formulirnya */
+.rw-aksi-pengajuan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 16px;
+}
+
+.rw-form[hidden] {
+    display: none;
+}
+
+.rw-form h3 {
+    margin-bottom: 6px;
+}
+
+.rw-form .ak-field:last-of-type {
+    margin-bottom: 14px;
+}
+
+.rw-ringkas-tagihan {
+    margin: 4px 0 20px;
+}
+
+/* ---------- Tombol cetak & kartu bantuan ---------- */
+.rw-aksi-pass {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 24px 0 10px;
+}
+
+.rw-bantuan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: 560px;
+    margin: 24px auto 0;
+    padding: 18px 22px;
+    background: var(--cg-krem);
+    border: 1px solid var(--cg-garis);
+    border-radius: 12px;
+}
+
+.rw-bantuan strong {
+    color: var(--cg-hijau-sedang);
+}
+
+.rw-bantuan p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--cg-teks-redup);
+}
+
+.rw-bantuan .kt-btn {
+    flex: none;
+}
+
+/* ---------- Cetak: hanya kartu pass yang tercetak ---------- */
+@media print {
+    .navbar,
+    .footer,
+    .kt-head,
+    .kt-crumb,
+    .rw-no-print,
+    .rw-page .flash {
+        display: none !important;
+    }
+
+    .kt-page,
+    .kt-body {
+        min-height: 0;
+        padding: 0;
+    }
+
+    .rw-pass {
+        max-width: none;
+        box-shadow: none;
+        border: 1px solid #999999;
+        break-inside: avoid;
+    }
+
+    .rw-pass-top,
+    .rw-pass-bawah {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
 /* ---------- Responsif ---------- */
 @media (max-width: 860px) {
     .rw-item {
@@ -301,6 +567,13 @@
 
     .rw-item .kt-btn {
         justify-self: start;
+    }
+}
+
+@media (max-width: 600px) {
+    .rw-bantuan {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
 
